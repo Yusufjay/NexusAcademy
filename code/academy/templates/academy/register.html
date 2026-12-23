@@ -1,0 +1,139 @@
+{% extends "academy/base.html" %}
+
+{% block title %}Daftar Akun Student — NexusAcademy{% endblock %}
+
+{% block content %}
+<div class="min-h-[calc(100vh-10rem)] flex items-center justify-center px-4 py-12">
+    <div class="w-full max-w-md bg-white rounded-2xl border border-slate-200 shadow-sm p-8">
+        <div class="text-center mb-8">
+            <div class="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-blue-50 text-[#0056D2] font-display font-extrabold text-xl mb-3">
+                N
+            </div>
+            <h1 class="text-2xl font-display font-bold text-[#0F2A56]">Buat Akun Student</h1>
+            <p class="text-sm text-slate-500 mt-1">Mulai belajar ribuan materi teknologi dan raih sertifikat resmi</p>
+        </div>
+
+        <div id="register-error" class="hidden mb-4 p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm"></div>
+        <div id="register-success" class="hidden mb-4 p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm"></div>
+
+        <form id="register-form" class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                    <label for="first_name" class="block text-sm font-semibold text-slate-700 mb-1.5">Nama Depan</label>
+                    <input
+                        id="first_name"
+                        type="text"
+                        placeholder="Opsional"
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#0056D2]/20 focus:border-[#0056D2] transition"
+                    />
+                </div>
+                <div>
+                    <label for="last_name" class="block text-sm font-semibold text-slate-700 mb-1.5">Nama Belakang</label>
+                    <input
+                        id="last_name"
+                        type="text"
+                        placeholder="Opsional"
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#0056D2]/20 focus:border-[#0056D2] transition"
+                    />
+                </div>
+            </div>
+
+            <div>
+                <label for="username" class="block text-sm font-semibold text-slate-700 mb-1.5">Username</label>
+                <input
+                    id="username"
+                    type="text"
+                    required
+                    placeholder="Contoh: budi_student"
+                    class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#0056D2]/20 focus:border-[#0056D2] transition"
+                />
+            </div>
+
+            <div>
+                <label for="email" class="block text-sm font-semibold text-slate-700 mb-1.5">Email</label>
+                <input
+                    id="email"
+                    type="email"
+                    required
+                    placeholder="nama@email.com"
+                    class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#0056D2]/20 focus:border-[#0056D2] transition"
+                />
+            </div>
+
+            <div>
+                <label for="password" class="block text-sm font-semibold text-slate-700 mb-1.5">Password</label>
+                <input
+                    id="password"
+                    type="password"
+                    required
+                    minlength="6"
+                    placeholder="Minimal 6 karakter"
+                    class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#0056D2]/20 focus:border-[#0056D2] transition"
+                />
+            </div>
+
+            <button
+                id="register-submit-btn"
+                type="submit"
+                class="w-full py-3 px-4 rounded-xl bg-[#0056D2] hover:bg-[#00419E] text-white font-semibold text-sm shadow-sm transition"
+            >
+                Daftar Akun Gratis
+            </button>
+        </form>
+
+        <div class="mt-6 pt-6 border-t border-slate-100 text-center text-sm text-slate-600">
+            Sudah memiliki akun?
+            <a href="/login/" class="font-semibold text-[#0056D2] hover:underline">Masuk di sini</a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    document.getElementById('register-form').addEventListener('submit', async function (e) {
+        e.preventDefault();
+        const errorBox = document.getElementById('register-error');
+        const successBox = document.getElementById('register-success');
+        const submitBtn = document.getElementById('register-submit-btn');
+
+        errorBox.classList.add('hidden');
+        successBox.classList.add('hidden');
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Mendaftarkan...';
+
+        const payload = {
+            username: document.getElementById('username').value.trim(),
+            email: document.getElementById('email').value.trim(),
+            password: document.getElementById('password').value,
+            first_name: document.getElementById('first_name').value.trim(),
+            last_name: document.getElementById('last_name').value.trim(),
+        };
+
+        try {
+            const res = await fetch('/api/v2/auth/register', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            const data = await res.json();
+
+            if (!res.ok) {
+                throw new Error(data.detail || 'Registrasi gagal.');
+            }
+
+            successBox.innerHTML = 'Registrasi berhasil! Mengalihkan ke halaman login...';
+            successBox.classList.remove('hidden');
+            showToast('Akun Student berhasil dibuat!', 'success');
+            setTimeout(() => {
+                window.location.href = '/login/';
+            }, 1200);
+        } catch (err) {
+            errorBox.textContent = err.message || 'Gagal mendaftar.';
+            errorBox.classList.remove('hidden');
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Daftar Akun Gratis';
+        }
+    });
+</script>
+{% endblock %}

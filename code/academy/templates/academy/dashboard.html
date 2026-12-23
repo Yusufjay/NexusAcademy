@@ -1,0 +1,501 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NexusAcademy Analytics</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <style>
+      body {
+        font-family: "Plus Jakarta Sans", sans-serif;
+        background-color: #121212;
+        color: #ffffff;
+      }
+      .glass-panel {
+        background: rgba(255, 255, 255, 0.03);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+      }
+      .glass-modal {
+        background: rgba(20, 20, 24, 0.92);
+        backdrop-filter: blur(28px);
+        -webkit-backdrop-filter: blur(28px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+      }
+      .glow-orange {
+        background: radial-gradient(circle, rgba(249, 115, 22, 0.15) 0%, rgba(0, 0, 0, 0) 70%);
+      }
+
+      ::-webkit-scrollbar {
+        width: 6px;
+      }
+      ::-webkit-scrollbar-track {
+        background: transparent;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #3f3f46;
+        border-radius: 10px;
+      }
+    </style>
+  </head>
+  <body class="flex h-screen overflow-hidden selection:bg-orange-500/30">
+    <!-- Sidebar Minimalis -->
+    <aside class="w-20 flex flex-col items-center py-8 bg-[#18181b] border-r border-white/5 z-20 shadow-2xl">
+      <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-orange-400 to-orange-600 flex items-center justify-center font-bold text-lg shadow-lg shadow-orange-500/30 mb-12">N</div>
+      <nav class="flex flex-col gap-6 items-center w-full">
+        <a href="/" class="relative p-3 bg-white/10 rounded-xl border border-white/10 text-white transition hover:scale-105 group">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path>
+          </svg>
+          <span class="absolute left-14 opacity-0 group-hover:opacity-100 transition px-2 py-1 bg-zinc-800 text-xs rounded-md whitespace-nowrap z-50">Dashboard</span>
+        </a>
+        <a href="/analytics/" class="p-3 text-zinc-500 hover:text-white transition hover:bg-white/5 rounded-xl group relative">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"
+            ></path>
+          </svg>
+          <span class="absolute left-14 opacity-0 group-hover:opacity-100 transition px-2 py-1 bg-zinc-800 text-xs rounded-md whitespace-nowrap z-50">Analitik ORM</span>
+        </a>
+        <a href="/silk/" target="_blank" class="p-3 text-zinc-500 hover:text-orange-400 transition hover:bg-white/5 rounded-xl group relative">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+          <span class="absolute left-14 opacity-0 group-hover:opacity-100 transition px-2 py-1 bg-zinc-800 text-xs rounded-md whitespace-nowrap z-50">Django Silk</span>
+        </a>
+        <a href="/admin/" target="_blank" class="p-3 text-zinc-500 hover:text-white transition hover:bg-white/5 rounded-xl group relative">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+          </svg>
+          <span class="absolute left-14 opacity-0 group-hover:opacity-100 transition px-2 py-1 bg-zinc-800 text-xs rounded-md whitespace-nowrap z-50">Portal Admin</span>
+        </a>
+      </nav>
+    </aside>
+
+    <!-- Konten Utama -->
+    <main class="flex-1 p-8 lg:p-10 overflow-y-auto relative">
+      <div class="absolute top-0 right-0 w-[800px] h-[800px] glow-orange pointer-events-none -z-10"></div>
+
+      <header class="flex justify-between items-center mb-8">
+        <h1 class="text-2xl font-semibold tracking-tight">Nexus Academy</h1>
+        <div class="flex items-center gap-4 text-zinc-400">
+          <span class="text-xs text-zinc-500 hidden sm:inline">Klik kartu metrik atau baris tabel untuk melihat detail</span>
+          <div class="w-8 h-8 rounded-full bg-orange-500/20 border border-orange-500/40 flex items-center justify-center text-orange-400 text-xs font-bold">A</div>
+        </div>
+      </header>
+
+      <div class="grid grid-cols-1 xl:grid-cols-3 gap-6 mb-8">
+        <!-- Hero Card -->
+        <div class="xl:col-span-2 rounded-[2rem] bg-gradient-to-br from-[#2a2a2e] to-[#18181b] p-8 flex flex-col justify-between relative overflow-hidden min-h-[340px] border border-white/5 shadow-2xl">
+          <div class="absolute -bottom-20 -right-20 w-96 h-96 bg-orange-500/20 blur-[80px] rounded-full pointer-events-none"></div>
+          <div class="relative z-10">
+            <p class="text-xs text-zinc-400 mb-3 tracking-widest uppercase font-semibold">Platform Management</p>
+            <h2 class="text-4xl lg:text-5xl font-bold mb-6 w-3/4 leading-tight text-transparent bg-clip-text bg-gradient-to-r from-white to-zinc-400">Welcome to<br />lms Nexus Academy</h2>
+            <div class="flex gap-3">
+              <button onclick="window.location.href = '/analytics/'" class="bg-white text-black px-6 py-2.5 rounded-full font-bold text-sm hover:bg-zinc-200 transition shadow-lg shadow-white/10">View Analytics</button>
+            </div>
+          </div>
+
+          <!-- 4 Metrik Interaktif (Bisa Diklik untuk Ganti Tampilan Tabel) -->
+          <div class="relative z-10 mt-10 glass-panel p-3 rounded-2xl grid grid-cols-4 gap-2 border border-white/10 shadow-2xl">
+            <button onclick="switchTab('courses')" id="metric-btn-courses" class="p-3 rounded-xl hover:bg-white/10 transition text-center group border border-orange-500/30 bg-white/5">
+              <div class="text-3xl font-bold text-white mb-1 group-hover:scale-105 transition" id="metric-courses">-</div>
+              <div class="text-[11px] text-zinc-300 flex items-center gap-1.5 justify-center"><span class="w-2 h-2 rounded-full bg-blue-400"></span> Courses</div>
+            </button>
+
+            <button onclick="switchTab('users')" id="metric-btn-users" class="p-3 rounded-xl hover:bg-white/10 transition text-center group border border-transparent">
+              <div class="text-3xl font-bold text-white mb-1 group-hover:scale-105 transition" id="metric-users">-</div>
+              <div class="text-[11px] text-zinc-400 flex items-center gap-1.5 justify-center"><span class="w-2 h-2 rounded-full bg-rose-400"></span> Users</div>
+            </button>
+
+            <button onclick="switchTab('modules')" id="metric-btn-modules" class="p-3 rounded-xl hover:bg-white/10 transition text-center group border border-transparent">
+              <div class="text-3xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-orange-400 to-amber-300 mb-1 group-hover:scale-105 transition" id="metric-modules">-</div>
+              <div class="text-[11px] text-zinc-400 flex items-center gap-1.5 justify-center"><span class="w-2 h-2 rounded-full bg-orange-400"></span> Modules</div>
+            </button>
+
+            <button onclick="switchTab('comments')" id="metric-btn-comments" class="p-3 rounded-xl hover:bg-white/10 transition text-center group border border-transparent">
+              <div class="text-3xl font-bold text-white mb-1 group-hover:scale-105 transition" id="metric-comments">-</div>
+              <div class="text-[11px] text-zinc-400 flex items-center gap-1.5 justify-center"><span class="w-2 h-2 rounded-full bg-emerald-400"></span> Comments</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- ORM Simulator & Raw API -->
+        <div class="flex flex-col gap-6">
+          <div class="glass-panel p-6 rounded-[2rem] flex-1 relative overflow-hidden flex flex-col justify-center">
+            <h3 class="text-sm text-zinc-400 mb-4 font-medium">ORM Simulator</h3>
+            <div class="flex flex-col gap-3">
+              <button onclick="runCrud('create')" class="w-full bg-white/5 hover:bg-white/10 text-white rounded-xl py-3 text-xs font-semibold border border-white/5 transition flex justify-between px-4 items-center group">
+                <span>+ Insert Kursus</span> <span class="text-zinc-600 group-hover:text-orange-400 transition">→</span>
+              </button>
+              <button onclick="runCrud('update')" class="w-full bg-white/5 hover:bg-white/10 text-white rounded-xl py-3 text-xs font-semibold border border-white/5 transition flex justify-between px-4 items-center group">
+                <span>✎ Update Harga</span> <span class="text-zinc-600 group-hover:text-orange-400 transition">→</span>
+              </button>
+              <button onclick="runCrud('delete')" class="w-full bg-white/5 hover:bg-white/10 text-rose-300 rounded-xl py-3 text-xs font-semibold border border-white/5 transition flex justify-between px-4 items-center group">
+                <span>🗑 Hapus Demo</span> <span class="text-zinc-600 group-hover:text-rose-400 transition">→</span>
+              </button>
+            </div>
+            <div id="crud-output" class="hidden mt-4 p-3 rounded-xl bg-black/40 border border-white/5 text-[10px] text-orange-300 font-mono line-clamp-3"></div>
+          </div>
+
+          <div class="glass-panel p-6 rounded-[2rem] h-32 relative overflow-hidden flex flex-col justify-center border-t border-white/10">
+            <h3 class="text-xs text-zinc-400 mb-3">Raw API Endpoints</h3>
+            <div class="flex gap-2">
+              <a href="/api/courses-optimized/" target="_blank" class="px-3 py-1.5 rounded-lg bg-zinc-800 border border-zinc-700 text-[10px] hover:text-orange-400 transition text-zinc-300">Optimized</a>
+              <a href="/api/courses-unoptimized/" target="_blank" class="px-3 py-1.5 rounded-lg bg-zinc-800 border border-zinc-700 text-[10px] hover:text-rose-400 transition text-zinc-300">N+1 Problem</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabel Dinamis Multi-Tampilan (Courses, Users, Modules, Comments) -->
+      <div class="glass-panel p-6 rounded-[2rem]">
+        <div class="flex flex-col md:flex-row justify-between md:items-center mb-6 gap-4">
+          <!-- Navigasi Pill Tabs -->
+          <div class="flex items-center gap-2 bg-black/30 p-1.5 rounded-2xl border border-white/5 w-fit">
+            <button onclick="switchTab('courses')" id="tab-courses" class="px-4 py-1.5 rounded-xl text-xs font-semibold bg-orange-500 text-black transition">Courses</button>
+            <button onclick="switchTab('users')" id="tab-users" class="px-4 py-1.5 rounded-xl text-xs font-semibold text-zinc-400 hover:text-white transition">Users</button>
+            <button onclick="switchTab('modules')" id="tab-modules" class="px-4 py-1.5 rounded-xl text-xs font-semibold text-zinc-400 hover:text-white transition">Modules</button>
+            <button onclick="switchTab('comments')" id="tab-comments" class="px-4 py-1.5 rounded-xl text-xs font-semibold text-zinc-400 hover:text-white transition">Comments</button>
+          </div>
+
+          <!-- Search Input -->
+          <div class="relative">
+            <svg class="w-4 h-4 absolute left-3 top-2 text-zinc-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+            </svg>
+            <input
+              type="text"
+              id="search-input"
+              oninput="loadActiveTab()"
+              placeholder="Search data..."
+              class="bg-black/20 border border-white/10 rounded-full pl-9 pr-4 py-1.5 text-xs text-white focus:outline-none focus:border-orange-500/50 transition w-64"
+            />
+          </div>
+        </div>
+
+        <!-- Header Tabel Dinamis -->
+        <div id="table-header" class="grid grid-cols-12 gap-4 text-[10px] text-zinc-500 mb-2 px-4 uppercase tracking-wider font-semibold"></div>
+
+        <!-- Baris Data Dinamis -->
+        <div id="catalog-list" class="flex flex-col gap-1.5"></div>
+      </div>
+    </main>
+
+    <!-- MODAL POP-UP DETAIL COURSE SAAT DIKLIK -->
+    <div id="course-modal" class="fixed inset-0 bg-black/75 z-50 hidden items-center justify-center p-4 lg:p-10">
+      <div class="glass-modal w-full max-w-4xl rounded-[2rem] p-6 lg:p-8 max-h-[90vh] overflow-y-auto relative shadow-2xl border border-white/10">
+        <!-- Tombol Close -->
+        <button onclick="closeCourseModal()" class="absolute top-6 right-6 w-9 h-9 rounded-full bg-white/5 hover:bg-white/15 flex items-center justify-center text-zinc-300 hover:text-white transition">✕</button>
+
+        <!-- Header Detail Course -->
+        <div class="flex flex-wrap items-center gap-2 mb-3">
+          <span id="modal-category" class="px-3 py-1 rounded-full bg-orange-500/15 text-orange-400 border border-orange-500/30 text-xs font-semibold">Category</span>
+          <span id="modal-level" class="px-3 py-1 rounded-full bg-white/5 text-zinc-300 text-xs font-medium">Level</span>
+          <span id="modal-id" class="text-xs text-zinc-500 font-mono">#ID</span>
+        </div>
+
+        <h2 id="modal-title" class="text-2xl lg:text-3xl font-bold text-white mb-2">Course Name</h2>
+        <p id="modal-desc" class="text-xs lg:text-sm text-zinc-400 mb-6 leading-relaxed">Course description...</p>
+
+        <!-- Info Ringkas Mentor & Harga -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 p-4 rounded-2xl bg-white/5 border border-white/5 mb-6">
+          <div>
+            <span class="text-[10px] text-zinc-500 uppercase block">Mentor Pengajar</span>
+            <strong id="modal-mentor" class="text-sm text-white">-</strong>
+            <span id="modal-mentor-email" class="text-[10px] text-zinc-400 block">-</span>
+          </div>
+          <div>
+            <span class="text-[10px] text-zinc-500 uppercase block">Harga Kursus</span>
+            <strong id="modal-price" class="text-sm text-orange-400">-</strong>
+          </div>
+          <div>
+            <span class="text-[10px] text-zinc-500 uppercase block">Peserta Terdaftar</span>
+            <strong id="modal-members-count" class="text-sm text-white">-</strong>
+          </div>
+          <div>
+            <span class="text-[10px] text-zinc-500 uppercase block">Total Modul & Diskusi</span>
+            <strong id="modal-contents-count" class="text-sm text-emerald-400">-</strong>
+          </div>
+        </div>
+
+        <!-- 3 Kolom Detail Relasi: Modul, Member, Komentar -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <!-- Daftar Modul -->
+          <div class="bg-black/30 p-4 rounded-2xl border border-white/5">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-orange-400 mb-3">📚 Kurikulum Modul</h4>
+            <div id="modal-modules-list" class="space-y-2.5 text-xs"></div>
+          </div>
+
+          <!-- Daftar Peserta (Members) -->
+          <div class="bg-black/30 p-4 rounded-2xl border border-white/5">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-blue-400 mb-3">👥 Peserta Terdaftar</h4>
+            <div id="modal-members-list" class="space-y-2 text-xs"></div>
+          </div>
+
+          <!-- Diskusi Kelas -->
+          <div class="bg-black/30 p-4 rounded-2xl border border-white/5">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-emerald-400 mb-3">💬 Diskusi Terbaru</h4>
+            <div id="modal-comments-list" class="space-y-2.5 text-xs"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      let currentTab = "courses";
+      const fmtIDR = (n) => "Rp " + Number(n || 0).toLocaleString("id-ID");
+
+      async function loadSummaryMetrics() {
+        try {
+          const [resCourse, resUser] = await Promise.all([fetch("/api/course-stat/"), fetch("/api/user-stats/")]);
+          if (resCourse.ok) {
+            const cData = await resCourse.json();
+            document.getElementById("metric-courses").textContent = cData.course_count;
+            document.getElementById("metric-modules").textContent = cData.total_modules;
+            document.getElementById("metric-comments").textContent = cData.total_comments;
+          }
+          if (resUser.ok) {
+            const uData = await resUser.json();
+            document.getElementById("metric-users").textContent = uData.total_non_admin_users;
+          }
+        } catch (e) {}
+      }
+
+      function switchTab(tabName) {
+        currentTab = tabName;
+        const tabs = ["courses", "users", "modules", "comments"];
+        tabs.forEach((t) => {
+          const pill = document.getElementById(`tab-${t}`);
+          const metricBtn = document.getElementById(`metric-btn-${t}`);
+          if (t === tabName) {
+            pill.className = "px-4 py-1.5 rounded-xl text-xs font-semibold bg-orange-500 text-black transition";
+            metricBtn.classList.add("border-orange-500/40", "bg-white/10");
+            metricBtn.classList.remove("border-transparent");
+          } else {
+            pill.className = "px-4 py-1.5 rounded-xl text-xs font-semibold text-zinc-400 hover:text-white transition";
+            metricBtn.classList.remove("border-orange-500/40", "bg-white/10");
+            metricBtn.classList.add("border-transparent");
+          }
+        });
+        loadActiveTab();
+      }
+
+      async function loadActiveTab() {
+        const q = document.getElementById("search-input").value;
+        const header = document.getElementById("table-header");
+        const list = document.getElementById("catalog-list");
+        list.innerHTML = '<div class="text-xs text-zinc-500 p-4">Memuat data...</div>';
+
+        if (currentTab === "courses") {
+          header.innerHTML = `
+          <div class="col-span-6 lg:col-span-5">Course (Klik untuk Detail)</div>
+          <div class="col-span-3 hidden lg:block">Category</div>
+          <div class="col-span-3 lg:col-span-2">Price</div>
+          <div class="col-span-3 lg:col-span-2">Members</div>
+        `;
+          const res = await fetch(`/api/catalog/?q=${encodeURIComponent(q)}`);
+          const data = await res.json();
+          list.innerHTML = "";
+          data.results.forEach((item, index) => {
+            const colors = ["bg-orange-400", "bg-emerald-400", "bg-blue-400", "bg-purple-400"];
+            const dotColor = colors[index % colors.length];
+            list.innerHTML += `
+            <div onclick="openCourseModal(${item.id})" class="grid grid-cols-12 gap-4 items-center p-3.5 rounded-2xl hover:bg-white/10 transition cursor-pointer border border-transparent hover:border-orange-500/30 group">
+              <div class="col-span-6 lg:col-span-5 flex items-center gap-4">
+                <div class="w-10 h-10 rounded-xl bg-zinc-800/80 group-hover:bg-orange-500/20 flex items-center justify-center border border-white/5 flex-shrink-0 transition">
+                  <svg class="w-5 h-5 text-zinc-400 group-hover:text-orange-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                </div>
+                <div class="overflow-hidden">
+                  <h4 class="font-semibold text-white text-sm truncate group-hover:text-orange-300 transition"><span class="text-zinc-500 font-mono text-xs mr-2">#${item.id}</span>${item.name}</h4>
+                  <p class="text-[10px] text-zinc-500 truncate">Mentor: ${item.mentor} • ${item.total_contents} Modul</p>
+                </div>
+              </div>
+              <div class="col-span-3 hidden lg:flex items-center gap-2 text-xs text-zinc-400">
+                <span class="w-1.5 h-1.5 rounded-full ${dotColor}"></span> <span class="truncate">${item.category}</span>
+              </div>
+              <div class="col-span-3 lg:col-span-2 text-xs text-zinc-300 font-medium">${fmtIDR(item.price)}</div>
+              <div class="col-span-3 lg:col-span-2 flex items-center justify-between gap-2">
+                <span class="text-xs text-zinc-400">${item.total_members} views</span>
+                <span class="text-[10px] text-orange-400 opacity-0 group-hover:opacity-100 transition font-semibold">Detail →</span>
+              </div>
+            </div>
+          `;
+          });
+        } else if (currentTab === "users") {
+          header.innerHTML = `
+          <div class="col-span-5">User Profile</div>
+          <div class="col-span-3">Role Status</div>
+          <div class="col-span-2">Enrolled</div>
+          <div class="col-span-2">Teaching</div>
+        `;
+          const res = await fetch(`/api/explorer/?tab=users&q=${encodeURIComponent(q)}`);
+          const data = await res.json();
+          list.innerHTML = "";
+          data.results.forEach((u) => {
+            list.innerHTML += `
+            <div class="grid grid-cols-12 gap-4 items-center p-3.5 rounded-2xl hover:bg-white/5 transition border border-transparent hover:border-white/5">
+              <div class="col-span-5 flex items-center gap-3">
+                <div class="w-9 h-9 rounded-full bg-rose-500/15 border border-rose-500/30 flex items-center justify-center text-rose-400 font-bold text-xs uppercase">${u.username.slice(0, 2)}</div>
+                <div>
+                  <h4 class="font-semibold text-white text-sm"><span class="text-zinc-500 font-mono text-xs mr-1.5">#${u.id}</span>${u.fullname}</h4>
+                  <p class="text-[10px] text-zinc-500">@${u.username} • ${u.email}</p>
+                </div>
+              </div>
+              <div class="col-span-3"><span class="px-2.5 py-1 rounded-full text-[10px] font-semibold bg-white/5 text-zinc-300 border border-white/10">${u.role}</span></div>
+              <div class="col-span-2 text-xs text-zinc-300 font-medium">${u.joined_courses} Kelas</div>
+              <div class="col-span-2 text-xs text-orange-400 font-medium">${u.taught_courses} Kelas</div>
+            </div>
+          `;
+          });
+        } else if (currentTab === "modules") {
+          header.innerHTML = `
+          <div class="col-span-5">Judul Modul Materi</div>
+          <div class="col-span-4">Program Kursus (Klik untuk Detail)</div>
+          <div class="col-span-3">Diskusi</div>
+        `;
+          const res = await fetch(`/api/explorer/?tab=modules&q=${encodeURIComponent(q)}`);
+          const data = await res.json();
+          list.innerHTML = "";
+          data.results.forEach((m) => {
+            list.innerHTML += `
+            <div onclick="openCourseModal(${m.course_id})" class="grid grid-cols-12 gap-4 items-center p-3.5 rounded-2xl hover:bg-white/10 transition cursor-pointer">
+              <div class="col-span-5">
+                <h4 class="font-semibold text-white text-sm"><span class="text-zinc-500 font-mono text-xs mr-1.5">#${m.id}</span>${m.name}</h4>
+                <p class="text-[10px] text-zinc-500 truncate">${m.description}</p>
+              </div>
+              <div class="col-span-4 text-xs text-orange-300 font-medium truncate">${m.course_name}</div>
+              <div class="col-span-3 text-xs text-zinc-400">💬 ${m.comment_count} Komentar</div>
+            </div>
+          `;
+          });
+        } else if (currentTab === "comments") {
+          header.innerHTML = `
+          <div class="col-span-3">Pengirim</div>
+          <div class="col-span-5">Isi Komentar Diskusi</div>
+          <div class="col-span-4">Modul & Kursus</div>
+        `;
+          const res = await fetch(`/api/explorer/?tab=comments&q=${encodeURIComponent(q)}`);
+          const data = await res.json();
+          list.innerHTML = "";
+          data.results.forEach((c) => {
+            list.innerHTML += `
+            <div onclick="openCourseModal(${c.course_id})" class="grid grid-cols-12 gap-4 items-center p-3.5 rounded-2xl hover:bg-white/10 transition cursor-pointer">
+              <div class="col-span-3">
+                <h4 class="font-semibold text-emerald-400 text-xs">@${c.user}</h4>
+                <p class="text-[10px] text-zinc-500">${c.created_at}</p>
+              </div>
+              <div class="col-span-5 text-xs text-zinc-200">"${c.comment}"</div>
+              <div class="col-span-4">
+                <div class="text-xs text-orange-300 truncate">${c.course_name}</div>
+                <div class="text-[10px] text-zinc-500 truncate">${c.module_name}</div>
+              </div>
+            </div>
+          `;
+          });
+        }
+      }
+
+      async function openCourseModal(courseId) {
+        const modal = document.getElementById("course-modal");
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+
+        const res = await fetch(`/api/course-full/${courseId}/`);
+        const c = await res.json();
+
+        document.getElementById("modal-id").textContent = `#ID-${c.id}`;
+        document.getElementById("modal-category").textContent = c.category;
+        document.getElementById("modal-level").textContent = c.level;
+        document.getElementById("modal-title").textContent = c.name;
+        document.getElementById("modal-desc").textContent = c.description;
+        document.getElementById("modal-mentor").textContent = c.teacher.fullname;
+        document.getElementById("modal-mentor-email").textContent = c.teacher.email;
+        document.getElementById("modal-price").textContent = fmtIDR(c.price);
+        document.getElementById("modal-members-count").textContent = `${c.member_count} Siswa`;
+        document.getElementById("modal-contents-count").textContent = `${c.content_count} Modul • ${c.comment_count} Diskusi`;
+
+        document.getElementById("modal-modules-list").innerHTML =
+          c.modules
+            .map(
+              (m) => `
+        <div class="p-2.5 rounded-xl bg-white/5 border border-white/5">
+          <div class="font-semibold text-white">${m.name}</div>
+          <div class="text-[10px] text-zinc-400 mt-0.5">${m.description}</div>
+          <div class="text-[10px] text-orange-400 mt-1">💬 ${m.comment_count} diskusi</div>
+        </div>
+      `,
+            )
+            .join("") || '<div class="text-zinc-500">Belum ada modul</div>';
+
+        document.getElementById("modal-members-list").innerHTML =
+          c.members
+            .map(
+              (mem) => `
+        <div class="flex items-center justify-between p-2 rounded-xl bg-white/5">
+          <div>
+            <div class="font-semibold text-white">${mem.fullname}</div>
+            <div class="text-[10px] text-zinc-400">@${mem.username}</div>
+          </div>
+          <span class="px-2 py-0.5 rounded bg-blue-500/20 text-blue-300 text-[10px]">${mem.role}</span>
+        </div>
+      `,
+            )
+            .join("") || '<div class="text-zinc-500">Belum ada peserta terdaftar</div>';
+
+        document.getElementById("modal-comments-list").innerHTML =
+          c.comments
+            .map(
+              (com) => `
+        <div class="p-2.5 rounded-xl bg-white/5 border border-white/5">
+          <div class="flex justify-between text-[10px] text-emerald-400 font-semibold mb-1">
+            <span>@${com.user}</span><span>${com.date}</span>
+          </div>
+          <div class="text-zinc-200">"${com.comment}"</div>
+          <div class="text-[10px] text-zinc-500 mt-1 truncate">di ${com.module}</div>
+        </div>
+      `,
+            )
+            .join("") || '<div class="text-zinc-500">Belum ada diskusi</div>';
+      }
+
+      function closeCourseModal() {
+        const modal = document.getElementById("course-modal");
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+      }
+
+      async function runCrud(action) {
+        let url = `/api/crud-demo/?action=${action}`;
+        if (action === "create") {
+          const name = prompt("Masukkan NAMA KURSUS BARU yang ingin ditambahkan:");
+          if (!name) return;
+          url += `&name=${encodeURIComponent(name)}`;
+        } else if (action === "update") {
+          const id = prompt("Masukkan ID KURSUS yang harganya ingin dinaikkan (Lihat angka #ID di tabel):");
+          if (!id) return;
+          const price = prompt("Ingin menaikkan harga berapa rupiah? (Misal: 50000)");
+          if (!price) return;
+          url += `&id=${id}&price=${price}`;
+        } else if (action === "delete") {
+          const id = prompt("Masukkan ID KURSUS yang ingin dihapus:");
+          if (!id) return;
+          url += `&id=${id}`;
+        }
+        const res = await fetch(url);
+        const data = await res.json();
+        const box = document.getElementById("crud-output");
+        box.classList.remove("hidden");
+        box.textContent = data.message;
+        loadSummaryMetrics();
+        loadActiveTab();
+      }
+
+      loadSummaryMetrics();
+      loadActiveTab();
+    </script>
+  </body>
+</html>

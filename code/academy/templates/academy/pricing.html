@@ -1,0 +1,218 @@
+{% extends "academy/base.html" %}
+
+{% block title %}Paket Berlangganan — NexusAcademy{% endblock %}
+
+{% block content %}
+<!-- Hero Banner -->
+<section class="bg-gradient-to-br from-[#0F2A56] via-[#133A78] to-[#0056D2] text-white py-14">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+        <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/15 border border-white/20 text-xs font-bold uppercase tracking-wider mb-4">
+            Akses Penuh Seluruh Kursus &amp; Sertifikat
+        </span>
+        <h1 class="text-3xl sm:text-5xl font-display font-extrabold tracking-tight">
+            Pilih Paket Berlangganan NexusAcademy
+        </h1>
+        <p class="mt-4 text-base sm:text-lg text-blue-100 max-w-2xl mx-auto">
+            Satu paket berlangganan membuka akses ke seluruh kursus teknologi, kuis evaluasi per modul, dan sertifikat kelulusan resmi.
+        </p>
+
+        <!-- Active Subscription Status Banner -->
+        <div id="active-sub-banner" class="hidden mt-6 max-w-xl mx-auto px-5 py-3 rounded-2xl bg-emerald-500/20 border border-emerald-300/40 text-sm text-emerald-100 font-medium"></div>
+
+        <!-- Duration Toggle Tabs: 1 Bulan | 3 Bulan | 6 Bulan | 1 Tahun -->
+        <div class="mt-8 inline-flex flex-wrap items-center justify-center gap-1.5 p-1.5 rounded-2xl bg-white/10 border border-white/20 backdrop-blur">
+            <button onclick="selectDuration(1)" id="dur-btn-1" class="dur-btn px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-white text-[#0F2A56] shadow-sm transition">
+                1 Bulan
+            </button>
+            <button onclick="selectDuration(3)" id="dur-btn-3" class="dur-btn px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-white hover:bg-white/10 transition">
+                3 Bulan
+            </button>
+            <button onclick="selectDuration(6)" id="dur-btn-6" class="dur-btn px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-white hover:bg-white/10 transition">
+                6 Bulan
+            </button>
+            <button onclick="selectDuration(12)" id="dur-btn-12" class="dur-btn px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-white hover:bg-white/10 transition">
+                1 Tahun <span class="ml-1 px-1.5 py-0.5 rounded bg-amber-400 text-slate-900 text-[10px]">Hemat</span>
+            </button>
+        </div>
+    </div>
+</section>
+
+<!-- 4 Tier Pricing Cards -->
+<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <div id="plans-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 items-stretch">
+        <div class="col-span-full text-center py-12 text-slate-500">Memuat paket berlangganan...</div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    let allPlans = [];
+    let selectedDuration = 1;
+    let highlightedTier = null;
+    let activeSubscription = null;
+
+    const TIER_ORDER = ['individu', 'universitas', 'bisnis', 'pemerintah'];
+    const TIER_META = {
+        individu: {
+            badge: 'Personal',
+            title: 'Individu',
+            desc: 'Ideal untuk pelajar, mahasiswa, dan profesional mandiri.',
+            accent: 'border-slate-200 dark:border-slate-800',
+            btnCls: 'bg-[#0056D2] hover:bg-[#00419E] text-white',
+        },
+        universitas: {
+            badge: 'Akademik',
+            title: 'Universitas',
+            desc: 'Untuk integrasi kurikulum kampus, dosen, dan mahasiswa.',
+            accent: 'border-indigo-200 dark:border-indigo-900',
+            btnCls: 'bg-indigo-600 hover:bg-indigo-700 text-white',
+        },
+        bisnis: {
+            badge: 'Populer Tim',
+            title: 'Bisnis',
+            desc: 'Upskilling terstruktur untuk tim engineering & perusahaan.',
+            accent: 'border-2 border-[#0056D2] shadow-lg',
+            btnCls: 'bg-[#0056D2] hover:bg-[#00419E] text-white',
+        },
+        pemerintah: {
+            badge: 'Sektor Publik',
+            title: 'Pemerintah',
+            desc: 'Lisensi program talenta digital & ASN skala instansi.',
+            accent: 'border-slate-300 dark:border-slate-700',
+            btnCls: 'bg-[#0F2A56] hover:bg-[#0056D2] text-white',
+        },
+    };
+
+    (async function initPricing() {
+        const params = new URLSearchParams(window.location.search);
+        const tierParam = params.get('tier');
+        if (tierParam && TIER_ORDER.includes(tierParam)) {
+            highlightedTier = tierParam;
+        }
+
+        const user = await window.nexusAuthReady;
+        if (user) {
+            try {
+                const subRes = await NexusAuth.fetchWithAuth('/api/v2/my-subscription/');
+                if (subRes.ok) {
+                    activeSubscription = await subRes.json();
+                    if (activeSubscription.active) {
+                        const banner = document.getElementById('active-sub-banner');
+                        const endStr = new Date(activeSubscription.end_date).toLocaleDateString('id-ID', {
+                            day: 'numeric',
+                            month: 'long',
+                            year: 'numeric',
+                        });
+                        banner.textContent = `Paket Aktif Anda: ${activeSubscription.tier_display} (${activeSubscription.duration_display}) — Berlaku hingga ${endStr}`;
+                        banner.classList.remove('hidden');
+                    }
+                }
+            } catch (e) {}
+        }
+
+        await loadPlans();
+    })();
+
+    async function loadPlans() {
+        try {
+            const res = await fetch('/api/v2/plans/');
+            const data = await res.json();
+            allPlans = data.plans || [];
+            renderPlans();
+        } catch (err) {
+            document.getElementById('plans-grid').innerHTML = '<div class="col-span-full text-center text-red-600">Gagal memuat daftar paket.</div>';
+        }
+    }
+
+    function selectDuration(months) {
+        selectedDuration = months;
+        [1, 3, 6, 12].forEach((m) => {
+            const btn = document.getElementById(`dur-btn-${m}`);
+            if (!btn) return;
+            if (m === months) {
+                btn.className = 'dur-btn px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-white text-[#0F2A56] shadow-sm transition';
+            } else {
+                btn.className = 'dur-btn px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-white hover:bg-white/10 transition';
+            }
+        });
+        renderPlans();
+    }
+
+    function renderPlans() {
+        const grid = document.getElementById('plans-grid');
+        const filtered = allPlans.filter((p) => p.duration_months === selectedDuration);
+        filtered.sort((a, b) => TIER_ORDER.indexOf(a.tier) - TIER_ORDER.indexOf(b.tier));
+
+        grid.innerHTML = filtered.map((plan) => {
+            const meta = TIER_META[plan.tier] || TIER_META.individu;
+            const isHighlighted = highlightedTier === plan.tier;
+            const isCurrentActive = activeSubscription?.active && activeSubscription.plan_id === plan.id;
+            const cardBorder = isHighlighted
+                ? 'border-2 border-[#0056D2] ring-4 ring-[#0056D2]/15 shadow-xl'
+                : meta.accent;
+
+            return `
+                <div id="tier-${plan.tier}" class="bg-white dark:bg-slate-900 rounded-3xl ${cardBorder} p-6 flex flex-col justify-between transition">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <span class="px-2.5 py-1 rounded-full bg-blue-50 dark:bg-blue-900/40 text-[#0056D2] dark:text-sky-300 text-[11px] font-bold uppercase tracking-wide">
+                                ${escapeHtml(meta.badge)}
+                            </span>
+                            ${isCurrentActive ? '<span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold uppercase">Paket Aktif</span>' : ''}
+                        </div>
+
+                        <h2 class="font-display font-extrabold text-xl text-[#0F2A56] dark:text-white">${escapeHtml(meta.title)}</h2>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 min-h-[2.25rem]">${escapeHtml(meta.desc)}</p>
+
+                        <div class="mt-5 pb-5 border-b border-slate-100 dark:border-slate-800">
+                            <div class="text-3xl font-display font-extrabold text-[#0F2A56] dark:text-white">${formatRupiah(plan.price)}</div>
+                            <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">untuk ${escapeHtml(plan.duration_display)}</div>
+                        </div>
+
+                        <ul class="mt-5 space-y-2.5 text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+                            ${(plan.features || []).map((f) => `
+                                <li class="flex items-start gap-2">
+                                    <span class="text-emerald-600 font-bold mt-0.5">✓</span>
+                                    <span>${escapeHtml(f)}</span>
+                                </li>
+                            `).join('')}
+                        </ul>
+                    </div>
+
+                    <button
+                        onclick="subscribePlan(${plan.id}, '${escapeHtml(meta.title)}', '${escapeHtml(plan.duration_display)}')"
+                        class="mt-7 w-full py-3 px-4 rounded-xl ${meta.btnCls} text-sm font-semibold shadow-sm transition"
+                    >
+                        ${isCurrentActive ? 'Perpanjang Paket' : 'Pilih Paket'}
+                    </button>
+                </div>
+            `;
+        }).join('');
+    }
+
+    async function subscribePlan(planId, tierTitle, durationDisplay) {
+        if (!NexusAuth.getAccessToken()) {
+            window.location.href = `/login/?next=${encodeURIComponent(window.location.pathname + window.location.search)}`;
+            return;
+        }
+
+        try {
+            const res = await NexusAuth.fetchWithAuth(`/api/v2/plans/${planId}/subscribe/`, { method: 'POST' });
+            const data = await res.json();
+
+            if (!res.ok) {
+                showToast(data.detail || 'Gagal mengaktifkan paket.', 'error');
+                return;
+            }
+
+            showToast(data.message || 'Paket berlangganan berhasil diaktifkan!', 'success');
+            setTimeout(() => {
+                window.location.href = '/my-courses/';
+            }, 700);
+        } catch (err) {
+            showToast('Terjadi kesalahan saat memproses langganan.', 'error');
+        }
+    }
+</script>
+{% endblock %}

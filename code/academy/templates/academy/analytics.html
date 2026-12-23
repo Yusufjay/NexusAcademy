@@ -1,0 +1,257 @@
+{% extends "academy/base.html" %}
+
+{% block title %}ORM Analytics — NexusAcademy{% endblock %}
+
+{% block site_header %}{% endblock %}
+{% block site_footer %}{% endblock %}
+{% block footer_margin %}mt-0{% endblock %}
+
+{% block extra_head %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="w-full min-h-screen flex items-stretch bg-[#ECECEC] dark:bg-slate-950">
+    <!-- Left Full-Height Navy Sidebar (menembus sampai bawah sejajar footer) -->
+    <aside class="hidden md:flex w-64 flex-shrink-0 bg-[#0F2A56] text-white border-r border-slate-800">
+        <div class="sticky top-0 h-screen w-full flex flex-col justify-between p-5">
+        <div>
+            <a href="/" class="flex items-center gap-2.5 px-2 pb-6 mb-5 border-b border-white/10 group">
+                <div class="w-9 h-9 rounded-lg bg-[#0056D2] flex items-center justify-center text-white font-display font-extrabold text-lg shadow-sm group-hover:bg-blue-500 transition">N</div>
+                <span class="font-display font-bold text-xl tracking-tight text-white">
+                    Nexus<span class="text-sky-400">Academy</span>
+                </span>
+            </a>
+
+            <nav class="space-y-1.5 text-sm font-medium">
+                <a href="/dashboard/" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-200 hover:text-white hover:bg-white/10 transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
+                    <span data-i18n="adm_nav_dashboard">Dashboard Admin</span>
+                </a>
+                <a href="/analytics/" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl bg-[#0056D2] text-white shadow-sm">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+                    <span data-i18n="adm_nav_analytics">Analitik ORM</span>
+                </a>
+                <a href="/api/v2/docs" target="_blank" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-200 hover:text-white hover:bg-white/10 transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"></path></svg>
+                    <span data-i18n="adm_nav_apidocs">API Docs</span>
+                </a>
+                <a href="/admin/" target="_blank" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-200 hover:text-white hover:bg-white/10 transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+                    <span data-i18n="adm_nav_django">Django Admin</span>
+                </a>
+                <a href="/courses-api/" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-200 hover:text-white hover:bg-white/10 transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                    <span data-i18n="adm_nav_explore">Jelajahi</span>
+                </a>
+            </nav>
+
+            <div class="mt-8 rounded-2xl bg-[#1F1F21] text-white p-4 text-center border border-white/10">
+                <div class="font-display font-bold text-sm" data-i18n="adm_pro_title">Django Silk Profiler</div>
+                <p class="text-[11px] text-zinc-400 mt-1 mb-3" data-i18n="adm_pro_sub">Pantau SQL query &amp; optimasi N+1 secara langsung.</p>
+                <a href="/silk/" target="_blank" class="inline-block w-full py-2 rounded-full bg-zinc-700 hover:bg-zinc-600 text-white text-xs font-semibold transition" data-i18n="adm_pro_btn">
+                    Buka Silk
+                </a>
+            </div>
+        </div>
+
+        <div class="pt-5 border-t border-white/10 space-y-1 text-sm font-medium">
+            <a href="/settings/" class="flex items-center gap-3 px-3.5 py-2 rounded-xl text-slate-200 hover:text-white hover:bg-white/10 transition">
+                <span>⚙</span>
+                <span data-i18n="adm_nav_settings">Pengaturan</span>
+            </a>
+            <button onclick="openHelpModal()" class="w-full flex items-center gap-3 px-3.5 py-2 rounded-xl text-slate-200 hover:text-white hover:bg-white/10 transition">
+                <span>?</span>
+                <span data-i18n="adm_nav_help">Pusat Bantuan</span>
+            </button>
+            <button onclick="NexusAuth.logout()" class="w-full flex items-center gap-3 px-3.5 py-2 rounded-xl text-red-300 hover:text-white hover:bg-red-500/20 transition">
+                <span>↪</span>
+                <span data-i18n="adm_nav_logout">Keluar</span>
+            </button>
+        </div>
+        </div>
+    </aside>
+
+    <!-- Right Column (Content + Footer) -->
+    <div class="flex-1 min-w-0 flex flex-col">
+    <!-- Main Analytics Content -->
+    <div class="flex-1 min-w-0 p-5 sm:p-8 lg:p-10 space-y-7">
+        <!-- Top Header Row: Title on Left | Search + Icons Flush Right -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+                <h1 class="text-2xl sm:text-3xl font-display font-bold text-[#1F1F21] dark:text-white" data-i18n="anl_title">Analitik ORM</h1>
+                <p class="text-sm text-slate-500 dark:text-slate-400 mt-1" data-i18n="anl_subtitle">Live data statistik kursus dan monitoring performa SQL query</p>
+            </div>
+            {% include "academy/partials/admin_top_tools.html" %}
+        </div>
+
+        <!-- Mobile Quick Switch Pills -->
+        <div class="flex md:hidden flex-wrap gap-2">
+            <a href="/dashboard/" class="px-3.5 py-1.5 rounded-full bg-white text-[#1F1F21] text-xs font-semibold border border-slate-200" data-i18n="adm_nav_dashboard">Dashboard Admin</a>
+            <a href="/silk/" target="_blank" class="px-3.5 py-1.5 rounded-full bg-[#0F2A56] text-white text-xs font-semibold" data-i18n="anl_open_silk">Buka Django Silk</a>
+        </div>
+
+        <!-- 4 KPI Stat Cards (First card dark #1F1F21 like Skillset photo) -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            <div class="bg-[#1F1F21] text-white rounded-3xl p-6 shadow-sm">
+                <span class="text-xs font-medium text-zinc-400 block" data-i18n="anl_stat_courses">Total Kursus</span>
+                <div class="text-3xl font-display font-extrabold text-white mt-2.5" id="stat-count">-</div>
+                <p class="text-xs text-emerald-400 mt-2 font-medium" data-i18n="anl_stat_courses_sub">Jumlah kursus terdaftar</p>
+            </div>
+            <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-sm p-6">
+                <span class="text-xs font-medium text-slate-500 dark:text-slate-400 block" data-i18n="anl_stat_avg">Harga Rata-rata</span>
+                <div class="text-3xl font-display font-extrabold text-[#1F1F21] dark:text-white mt-2.5" id="stat-avg">-</div>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-2" data-i18n="anl_stat_avg_sub">Rata-rata harga kursus</p>
+            </div>
+            <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-sm p-6">
+                <span class="text-xs font-medium text-slate-500 dark:text-slate-400 block" data-i18n="anl_stat_min">Harga Terendah</span>
+                <div class="text-3xl font-display font-extrabold text-[#1F1F21] dark:text-white mt-2.5" id="stat-min">-</div>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-2" data-i18n="anl_stat_min_sub">Harga kursus terendah</p>
+            </div>
+            <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-sm p-6">
+                <span class="text-xs font-medium text-slate-500 dark:text-slate-400 block" data-i18n="anl_stat_max">Harga Tertinggi</span>
+                <div class="text-3xl font-display font-extrabold text-[#1F1F21] dark:text-white mt-2.5" id="stat-max">-</div>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-2" data-i18n="anl_stat_max_sub">Harga kursus tertinggi</p>
+            </div>
+        </section>
+
+        <!-- Chart & User Activity Stats -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="lg:col-span-2 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-sm p-6 sm:p-8">
+                <h3 class="font-display font-bold text-base text-[#1F1F21] dark:text-white mb-6" data-i18n="anl_chart_title">Distribusi Peserta per Kursus</h3>
+                <div class="relative h-64 w-full">
+                    <canvas id="CourseChart"></canvas>
+                </div>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-sm p-6 sm:p-8 flex flex-col justify-between">
+                <div>
+                    <h3 class="font-display font-bold text-base text-[#1F1F21] dark:text-white mb-5" data-i18n="anl_user_stats_title">Statistik Aktivitas Pengguna</h3>
+                    <div class="space-y-4 text-sm" id="user-stat-box">
+                        <p class="text-slate-400">...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Benchmark N+1 Panel -->
+        <section class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-sm p-6 sm:p-8">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                <div>
+                    <span class="inline-block px-3 py-1 rounded-full bg-zinc-100 dark:bg-slate-800 text-[#1F1F21] dark:text-slate-200 text-xs font-bold uppercase tracking-wider" data-i18n="anl_bench_badge">
+                        Optimasi Query
+                    </span>
+                    <h2 class="text-xl font-display font-bold text-[#1F1F21] dark:text-white mt-2" data-i18n="anl_bench_title">Benchmark N+1 Problem vs Eager Loading</h2>
+                    <p class="text-sm text-slate-500 dark:text-slate-400 mt-1" data-i18n="anl_bench_sub">Uji performa query database secara langsung dan pantau jumlah SQL query di Django Silk.</p>
+                </div>
+                <div class="flex flex-col sm:flex-row gap-3">
+                    <button onclick="runBenchmark('/api/courses-unoptimized/')" class="px-5 py-2.5 rounded-full bg-zinc-100 hover:bg-zinc-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-[#1F1F21] dark:text-white text-sm font-semibold transition" data-i18n="anl_btn_slow">
+                        Uji N+1 Problem (Lambat)
+                    </button>
+                    <button onclick="runBenchmark('/api/courses-optimized/')" class="px-5 py-2.5 rounded-full bg-[#1F1F21] hover:bg-zinc-800 text-white text-sm font-semibold shadow-sm transition" data-i18n="anl_btn_fast">
+                        Uji Optimized (2 Query)
+                    </button>
+                </div>
+            </div>
+            <div id="benchmark-result" class="hidden mt-6 p-4 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono text-slate-700 dark:text-slate-200"></div>
+        </section>
+    </div>
+    {% include "academy/partials/site_footer.html" %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    const fmt = (n) => 'Rp ' + Math.round(Number(n || 0)).toLocaleString('id-ID');
+    let cachedUserStats = null;
+    let courseChartInstance = null;
+
+    (async function initAnalyticsPage() {
+        const user = await window.nexusAuthReady;
+        if (!user || user.role !== 'admin') {
+            window.location.href = '/courses-api/';
+            return;
+        }
+        await loadAnalytics();
+    })();
+
+    window.addEventListener('nexus:langchange', () => {
+        if (cachedUserStats) renderUserStatsBox(cachedUserStats);
+    });
+
+    function renderUserStatsBox(uData) {
+        const top = uData.top_active_student || {};
+        document.getElementById('user-stat-box').innerHTML = `
+            <div class="flex justify-between items-center pb-3 border-b border-slate-100 dark:border-slate-800">
+                <span class="text-slate-500 dark:text-slate-400">${escapeHtml(t('anl_total_users'))}</span>
+                <strong class="text-[#1F1F21] dark:text-white">${escapeHtml(uData.total_non_admin_users)}</strong>
+            </div>
+            <div class="flex justify-between items-center py-3 border-b border-slate-100 dark:border-slate-800">
+                <span class="text-slate-500 dark:text-slate-400">${escapeHtml(t('anl_active_mentors'))}</span>
+                <strong class="text-[#1F1F21] dark:text-white">${escapeHtml(uData.total_mentors_creating_courses)}</strong>
+            </div>
+            <div class="flex justify-between items-center py-3 border-b border-slate-100 dark:border-slate-800">
+                <span class="text-slate-500 dark:text-slate-400">${escapeHtml(t('anl_avg_enroll'))}</span>
+                <strong class="text-[#1F1F21] dark:text-white">${escapeHtml(uData.average_courses_joined_per_user)} ${escapeHtml(t('anl_classes_unit'))}</strong>
+            </div>
+            <div class="mt-4 p-4 rounded-2xl bg-[#1F1F21] text-white">
+                <div class="text-[11px] text-zinc-400 font-semibold uppercase tracking-wider mb-1">${escapeHtml(t('anl_most_active'))}</div>
+                <div class="font-bold text-white text-base">${escapeHtml(top.username || '-')}</div>
+                <div class="text-xs text-zinc-300 mt-0.5">${escapeHtml(top.total_courses || 0)} ${escapeHtml(t('anl_classes_joined'))}</div>
+            </div>
+        `;
+    }
+
+    async function loadAnalytics() {
+        const [cRes, uRes] = await Promise.all([fetch('/api/course-stat/'), fetch('/api/user-stats/')]);
+        const cData = await cRes.json();
+        const uData = await uRes.json();
+        cachedUserStats = uData;
+
+        document.getElementById('stat-count').textContent = cData.course_count;
+        document.getElementById('stat-avg').textContent = fmt(cData.stats.avg_price);
+        document.getElementById('stat-min').textContent = fmt(cData.stats.min_price);
+        document.getElementById('stat-max').textContent = fmt(cData.stats.max_price);
+
+        renderUserStatsBox(uData);
+
+        const ctx = document.getElementById('CourseChart').getContext('2d');
+        if (courseChartInstance) courseChartInstance.destroy();
+        // Rounded dark/gray bar chart matching Skillset photo
+        const barColors = cData.popular.map((_, i) => (i === 2 ? '#8E8E93' : '#1F1F21'));
+        courseChartInstance = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: cData.popular.map((x) => x.name.slice(0, 14) + '..'),
+                datasets: [{
+                    label: 'Active Users',
+                    data: cData.popular.map((x) => x.member_count),
+                    backgroundColor: barColors,
+                    borderRadius: 12,
+                    borderSkipped: false,
+                    maxBarThickness: 44,
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: { ticks: { color: '#64748b', font: { size: 11 } }, grid: { display: false } },
+                    y: { beginAtZero: true, ticks: { color: '#64748b', stepSize: 1, font: { size: 11 } }, grid: { color: '#e2e8f0' } }
+                }
+            }
+        });
+    }
+
+    async function runBenchmark(url) {
+        const box = document.getElementById('benchmark-result');
+        box.classList.remove('hidden');
+        box.textContent = 'Executing query and profiling in Django Silk...';
+        const res = await fetch(url);
+        const data = await res.json();
+        box.innerHTML = `<span class="font-bold text-[#1F1F21] dark:text-sky-400">[${escapeHtml(data.mode)}]</span> Server Execution Time: <strong>${escapeHtml(data.execution_time_ms)} ms</strong><br><span class="text-slate-500 dark:text-slate-400 mt-1.5 block">${escapeHtml(data.note)}</span>`;
+    }
+</script>
+{% endblock %}

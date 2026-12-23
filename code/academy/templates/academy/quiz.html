@@ -1,0 +1,531 @@
+{% extends 'academy/base.html' %}
+
+{% block title %}Tantangan Modul — NexusAcademy{% endblock %}
+
+{% block site_header %}{% endblock %}
+{% block site_footer %}{% endblock %}
+
+{% block main_class %}min-h-screen bg-white dark:bg-black text-slate-900 dark:text-[#e5e7eb] font-sans transition-colors{% endblock %}
+
+{% block content %}
+<style>
+  .quiz-radio-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  .quiz-radio-row:hover {
+    background-color: rgba(15, 23, 42, 0.05);
+  }
+  html.dark .quiz-radio-row:hover {
+    background-color: rgba(255, 255, 255, 0.06);
+  }
+  .quiz-radio-input {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 16px;
+    height: 16px;
+    min-width: 16px;
+    margin-top: 3px;
+    border-radius: 9999px;
+    border: 1.5px solid #94a3b8;
+    background: transparent;
+    position: relative;
+    cursor: pointer;
+    transition: border-color 0.15s ease;
+  }
+  .quiz-radio-input:checked {
+    border-color: #0056D2;
+  }
+  html.dark .quiz-radio-input:checked {
+    border-color: #9ab8f7;
+  }
+  .quiz-radio-input:checked::after {
+    content: "";
+    position: absolute;
+    inset: 3px;
+    border-radius: 9999px;
+    background-color: #0056D2;
+  }
+  html.dark .quiz-radio-input:checked::after {
+    background-color: #9ab8f7;
+  }
+  @keyframes quizNSpin {
+    0% { opacity: 0.35; transform: scale(0.95); }
+    50% { opacity: 1; transform: scale(1.04); }
+    100% { opacity: 0.35; transform: scale(0.95); }
+  }
+  .quiz-n-spinner {
+    animation: quizNSpin 1.2s ease-in-out infinite;
+  }
+</style>
+
+<div class="min-h-screen bg-white dark:bg-black text-slate-900 dark:text-[#e5e7eb] flex flex-col transition-colors">
+  <!-- Minimalist Top Bar -->
+  <header class="w-full border-b border-slate-200 dark:border-[#27272a] bg-white dark:bg-black px-5 sm:px-8 py-3.5 flex items-center justify-between gap-4 sticky top-0 z-30">
+    <div class="flex items-center gap-4 min-w-0">
+      <a id="quiz-back-link" href="/learn/{{ course_id }}/?module={{ content_id }}&item=quiz"
+         class="inline-flex items-center gap-1.5 text-sm font-medium text-[#0056D2] dark:text-[#9ab8f7] hover:underline transition-colors shrink-0">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
+        </svg>
+        <span>Kembali</span>
+      </a>
+      <div class="min-w-0">
+        <h1 id="quiz-topbar-title" class="text-sm font-semibold text-slate-900 dark:text-white truncate">Tantangan Modul</h1>
+        <p id="quiz-topbar-sub" class="text-xs text-slate-500 dark:text-[#9ca3af] truncate">Tugas Dengan Nilai</p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2 text-xs text-slate-500 dark:text-[#9ca3af] shrink-0">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2m6-2a10 10 0 11-20 0 10 10 0 0120 0z" />
+      </svg>
+      <span>Batas Waktu: Fleksibel</span>
+    </div>
+  </header>
+
+  <!-- VIEW 1: Initial "N" Loading Screen (ONLY letter N, max 2-2.5s, Light/Dark adaptive) -->
+  <div id="quiz-state-loading" class="flex-1 flex items-center justify-center bg-white dark:bg-black py-20">
+    <svg class="w-16 h-16 text-[#0056D2] dark:text-[#9ab8f7] quiz-n-spinner" viewBox="0 0 64 64" fill="none" aria-label="Loading">
+      <path d="M16 50V14h8.5l19 25V14H50v36h-8.5l-19-25v25H16z" fill="currentColor"/>
+    </svg>
+  </div>
+
+  <!-- VIEW 2: Exam Attempt Form -->
+  <div id="quiz-state-attempt" class="hidden flex-1 py-8 px-4 sm:px-6 bg-white dark:bg-black">
+    <div class="max-w-[720px] mx-auto">
+      <!-- Info Notice Banner -->
+      <div class="mb-8 rounded-md border border-blue-200 dark:border-[#1d4ed8]/50 bg-blue-50 dark:bg-[#0b2347] px-4 py-3 text-xs text-slate-700 dark:text-[#dbeafe] flex items-start gap-3">
+        <svg class="w-4 h-4 text-[#0056D2] dark:text-[#9ab8f7] shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708 2.836a.75.75 0 001.063.853l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z" />
+        </svg>
+        <p class="leading-relaxed">
+          Anda perlu memperoleh nilai minimal <strong class="text-slate-900 dark:text-white">70%</strong> untuk lulus pada tugas ini. Jawab seluruh pertanyaan dengan cermat sebelum mengirim.
+        </p>
+      </div>
+
+      <!-- Questions Container -->
+      <form id="quiz-form" class="space-y-9">
+        <div id="quiz-questions-list" class="space-y-9"></div>
+
+        <!-- Honor Code -->
+        <div class="pt-6 border-t border-slate-200 dark:border-[#27272a]">
+          <h2 class="text-sm font-semibold text-slate-900 dark:text-white mb-2">Kode Kehormatan NexusAcademy</h2>
+          <p class="text-xs text-slate-600 dark:text-[#9ca3af] leading-relaxed mb-4">
+            Dengan mengklik Kirim, Anda mengonfirmasi bahwa jawaban ini adalah hasil karya Anda sendiri dan mematuhi standar integritas akademik NexusAcademy.
+          </p>
+
+          <label class="flex items-start gap-3 cursor-pointer select-none">
+            <input id="honor-checkbox" type="checkbox"
+                   class="mt-0.5 w-4 h-4 rounded border border-slate-400 dark:border-[#71717a] bg-white dark:bg-black text-[#0056D2] dark:text-[#9ab8f7] focus:ring-0 focus:ring-offset-0 cursor-pointer">
+            <span class="text-sm text-slate-900 dark:text-white font-medium">
+              Saya, <span id="honor-user-name">Peserta</span>, paham dan setuju.
+            </span>
+          </label>
+          <p id="honor-hint" class="text-xs text-[#0056D2] dark:text-[#9ab8f7] mt-2 ml-7">
+            Anda harus mencentang kotak di atas untuk mengirim tugas.
+          </p>
+
+          <!-- Action Buttons -->
+          <div class="mt-6 flex flex-wrap items-center gap-3">
+            <button id="btn-submit-quiz" type="submit" disabled
+                    class="px-6 py-2.5 rounded-md font-semibold text-sm transition cursor-pointer bg-[#0056D2] hover:bg-[#00419E] text-white dark:bg-[#9ab8f7] dark:hover:bg-[#b4cbff] dark:text-[#0f172a] disabled:bg-slate-200 disabled:text-slate-400 dark:disabled:bg-[#27272a] dark:disabled:text-[#71717a] disabled:cursor-not-allowed">
+              Kirim
+            </button>
+            <button id="btn-save-draft" type="button"
+                    class="px-5 py-2.5 rounded-md font-semibold text-sm border border-slate-300 dark:border-[#3f3f46] text-[#0056D2] dark:text-[#9ab8f7] hover:bg-blue-50 dark:hover:bg-[#9ab8f7]/10 transition cursor-pointer">
+              Simpan Draf
+            </button>
+          </div>
+          <p id="draft-saved-status" class="text-xs text-slate-500 dark:text-[#71717a] mt-3"></p>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- VIEW 3: Reviewing / Submitting State -->
+  <div id="quiz-state-reviewing" class="hidden flex-1 flex flex-col items-center justify-center px-4 text-center py-24 bg-white dark:bg-black">
+    <svg class="w-14 h-14 text-[#0056D2] dark:text-[#9ab8f7] quiz-n-spinner mb-5" viewBox="0 0 64 64" fill="none">
+      <path d="M16 50V14h8.5l19 25V14H50v36h-8.5l-19-25v25H16z" fill="currentColor"/>
+    </svg>
+    <h2 class="text-base font-semibold text-slate-900 dark:text-white mb-1.5">Meninjau kiriman Anda...</h2>
+    <p class="text-xs text-slate-500 dark:text-[#9ca3af]">Bertahanlah! Seharusnya ini tidak akan memakan waktu terlalu lama.</p>
+  </div>
+
+  <!-- VIEW 4: Results & Per-Question Feedback -->
+  <div id="quiz-state-results" class="hidden flex-1 flex flex-col bg-white dark:bg-black">
+    <!-- Full-width Result Header Banner -->
+    <div id="result-banner" class="w-full py-6 px-4 sm:px-8 border-b border-white/10">
+      <div class="max-w-[720px] mx-auto flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-2.5 mb-1">
+            <span id="result-status-icon" class="inline-flex items-center justify-center w-6 h-6 rounded-full text-xs font-bold"></span>
+            <h2 id="result-score-heading" class="text-2xl font-bold text-white tracking-tight">Nilai Anda: 0%</h2>
+          </div>
+          <p id="result-score-meta" class="text-xs sm:text-sm text-white/90">
+            Terbaru: 0% • Tertinggi: 0% • Untuk lulus, Anda membutuhkan setidaknya 70%.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+          <button id="btn-retry-quiz" type="button"
+                  class="inline-flex items-center gap-1.5 px-4 py-2 rounded-md bg-white text-black text-sm font-semibold hover:bg-gray-100 transition-colors cursor-pointer">
+            <span>↻ Coba lagi</span>
+          </button>
+          <a id="btn-view-cert" href="#" class="hidden inline-flex items-center gap-1.5 px-4 py-2 rounded-md bg-[#9ab8f7] text-[#0f172a] text-sm font-semibold hover:bg-[#b4cbff] transition-colors">
+            <span>Lihat Sertifikat</span>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Detailed Per-Question Breakdown -->
+    <div class="flex-1 py-8 px-4 sm:px-6 bg-white dark:bg-black">
+      <div id="results-breakdown" class="max-w-[720px] mx-auto space-y-8"></div>
+
+      <div class="max-w-[720px] mx-auto mt-10 pt-6 border-t border-slate-200 dark:border-[#27272a] flex items-center justify-between">
+        <a href="/learn/{{ course_id }}/?module={{ content_id }}&item=quiz"
+           class="text-sm font-medium text-[#0056D2] dark:text-[#9ab8f7] hover:underline transition-colors">
+          ← Kembali ke Ruang Belajar
+        </a>
+        <button id="btn-retry-quiz-bottom" type="button"
+                class="px-5 py-2 rounded-md font-semibold text-sm border border-slate-300 dark:border-[#3f3f46] text-[#0056D2] dark:text-[#9ab8f7] hover:bg-blue-50 dark:hover:bg-[#9ab8f7]/10 transition cursor-pointer">
+          ↻ Coba lagi
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const COURSE_ID = {{ course_id }};
+const CONTENT_ID = {{ content_id }};
+const DRAFT_KEY = `nexus_quiz_draft_${CONTENT_ID}`;
+
+let quizData = null;
+let selectedAnswers = {};
+
+document.addEventListener('DOMContentLoaded', async () => {
+  try {
+    if (window.nexusAuthReady) {
+      await window.nexusAuthReady;
+    }
+  } catch (e) {}
+
+  if (!NexusAuth.getAccessToken()) {
+    window.location.href = `/login/?next=${encodeURIComponent(window.location.pathname)}`;
+    return;
+  }
+
+  const user = NexusAuth.currentUser || {};
+  const displayName = user.full_name || user.username || 'Peserta';
+  document.getElementById('honor-user-name').textContent = displayName;
+
+  // Bind UI events immediately
+  const honorCheckbox = document.getElementById('honor-checkbox');
+  const submitBtn = document.getElementById('btn-submit-quiz');
+  const honorHint = document.getElementById('honor-hint');
+  honorCheckbox.addEventListener('change', () => {
+    submitBtn.disabled = !honorCheckbox.checked;
+    honorHint.classList.toggle('hidden', honorCheckbox.checked);
+  });
+
+  document.getElementById('btn-save-draft').addEventListener('click', saveDraft);
+  document.getElementById('quiz-form').addEventListener('submit', handleSubmitQuiz);
+  document.getElementById('btn-retry-quiz').addEventListener('click', resetToAttempt);
+  document.getElementById('btn-retry-quiz-bottom').addEventListener('click', resetToAttempt);
+
+  // Load quiz with guaranteed 2-second "N" loader (never hangs!)
+  await loadQuizWithLoader();
+});
+
+function showState(stateId) {
+  ['quiz-state-loading', 'quiz-state-attempt', 'quiz-state-reviewing', 'quiz-state-results'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.classList.toggle('hidden', id !== stateId);
+  });
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+async function loadQuizWithLoader() {
+  showState('quiz-state-loading');
+
+  // Strict max 2s loader + API fetch in parallel
+  const minLoader = new Promise(resolve => setTimeout(resolve, 2000));
+  const fetchPromise = NexusAuth.fetchWithAuth(`/api/v2/content/${CONTENT_ID}/quiz/`);
+
+  try {
+    const [, res] = await Promise.all([minLoader, fetchPromise]);
+    if (!res.ok) {
+      document.getElementById('quiz-questions-list').innerHTML =
+        `<div class="p-4 rounded-lg border border-red-200 dark:border-red-900/50 bg-red-50 dark:bg-red-950/30 text-sm text-red-700 dark:text-red-300">
+          Gagal memuat soal tugas (HTTP ${res.status}). Pastikan Anda memiliki akses ke kursus ini.
+        </div>`;
+      showState('quiz-state-attempt');
+      return;
+    }
+
+    quizData = await res.json();
+    const modNum = quizData.module_number || 1;
+    document.getElementById('quiz-topbar-title').textContent = `Tantangan Modul ${modNum}: ${quizData.content_name || ''}`;
+    document.getElementById('quiz-topbar-sub').textContent = `Tugas Dengan Nilai • ${quizData.total_questions} soal`;
+
+    loadDraft();
+    renderQuestions();
+    showState('quiz-state-attempt');
+  } catch (err) {
+    console.error(err);
+    document.getElementById('quiz-questions-list').innerHTML =
+      `<div class="p-4 rounded-lg border border-red-200 dark:border-red-900/50 bg-red-50 dark:bg-red-950/30 text-sm text-red-700 dark:text-red-300">
+        Terjadi kesalahan jaringan saat memuat tugas. Silakan muat ulang halaman.
+      </div>`;
+    showState('quiz-state-attempt');
+  }
+}
+
+function loadDraft() {
+  try {
+    const raw = localStorage.getItem(DRAFT_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.answers) {
+        selectedAnswers = parsed.answers;
+        if (parsed.savedAt) {
+          document.getElementById('draft-saved-status').textContent = `Terakhir disimpan pada ${parsed.savedAt}`;
+        }
+      }
+    }
+  } catch (e) {
+    selectedAnswers = {};
+  }
+}
+
+function saveDraft() {
+  const now = new Date();
+  const timeStr = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+  const dateStr = now.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' });
+  const savedAt = `${dateStr} pukul ${timeStr}`;
+
+  localStorage.setItem(DRAFT_KEY, JSON.stringify({
+    answers: selectedAnswers,
+    savedAt
+  }));
+  document.getElementById('draft-saved-status').textContent = `Terakhir disimpan pada ${savedAt}`;
+}
+
+function renderQuestions() {
+  const container = document.getElementById('quiz-questions-list');
+  const questions = quizData?.questions || [];
+  if (!questions.length) {
+    container.innerHTML = `<p class="text-sm text-slate-500 dark:text-[#9ca3af]">Belum ada soal tersedia untuk modul ini.</p>`;
+    return;
+  }
+
+  container.innerHTML = questions.map((q, idx) => {
+    const opts = [
+      { key: 'A', text: q.option_a },
+      { key: 'B', text: q.option_b },
+      { key: 'C', text: q.option_c },
+      { key: 'D', text: q.option_d },
+      { key: 'E', text: q.option_e }
+    ].filter(o => o.text !== null && o.text !== undefined && String(o.text).trim() !== '');
+
+    const savedVal = selectedAnswers[String(q.id)] || '';
+
+    return `
+      <div class="space-y-3" data-question-id="${q.id}">
+        <div class="flex items-start justify-between gap-4">
+          <div class="flex items-start gap-3 text-[15px] leading-relaxed text-slate-900 dark:text-white font-medium">
+            <span class="text-slate-400 dark:text-[#9ca3af] font-normal select-none">${idx + 1}.</span>
+            <span>${escapeHtml(q.question_text)}</span>
+          </div>
+          <span class="shrink-0 text-[11px] font-medium text-slate-600 dark:text-[#d1d5db] border border-slate-300 dark:border-[#3f3f46] rounded-full px-2.5 py-0.5">
+            1 poin
+          </span>
+        </div>
+
+        <div class="pl-6 space-y-1">
+          ${opts.map(opt => `
+            <label class="quiz-radio-row text-slate-800 dark:text-[#e5e7eb]">
+              <input type="radio"
+                     name="q_${q.id}"
+                     value="${opt.key}"
+                     class="quiz-radio-input"
+                     ${savedVal === opt.key ? 'checked' : ''}
+                     onchange="onSelectAnswer(${q.id}, '${opt.key}')">
+              <span>${escapeHtml(opt.text)}</span>
+            </label>
+          `).join('')}
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function onSelectAnswer(questionId, optionKey) {
+  selectedAnswers[String(questionId)] = optionKey;
+}
+
+async function handleSubmitQuiz(e) {
+  e.preventDefault();
+  if (!document.getElementById('honor-checkbox').checked) return;
+
+  showState('quiz-state-reviewing');
+
+  const minDelay = new Promise(resolve => setTimeout(resolve, 1800));
+  const apiCall = NexusAuth.fetchWithAuth(`/api/v2/content/${CONTENT_ID}/quiz/submit/`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ answers: selectedAnswers })
+  });
+
+  try {
+    const [, res] = await Promise.all([minDelay, apiCall]);
+    if (!res.ok) {
+      const errData = await res.json().catch(() => ({}));
+      alert(errData.detail || 'Gagal mengirim jawaban tugas.');
+      showState('quiz-state-attempt');
+      return;
+    }
+
+    const result = await res.json();
+    localStorage.removeItem(DRAFT_KEY);
+    renderResults(result);
+    showState('quiz-state-results');
+
+    if (result.passed && typeof NexusSound !== 'undefined') {
+      NexusSound.playSuccess();
+    }
+  } catch (err) {
+    console.error(err);
+    alert('Terjadi kesalahan jaringan saat mengirim tugas.');
+    showState('quiz-state-attempt');
+  }
+}
+
+function renderResults(data) {
+  const passed = !!data.passed;
+  const scorePct = Math.round(data.score || 0);
+  const highestPct = Math.round(data.highest_score ?? data.score ?? 0);
+
+  const banner = document.getElementById('result-banner');
+  banner.style.backgroundColor = passed ? '#0d5a2e' : '#6e0f1c';
+
+  const statusIcon = document.getElementById('result-status-icon');
+  if (passed) {
+    statusIcon.className = 'inline-flex items-center justify-center w-6 h-6 rounded-full bg-white text-[#0d5a2e] text-xs font-bold';
+    statusIcon.textContent = '✓';
+  } else {
+    statusIcon.className = 'inline-flex items-center justify-center w-6 h-6 rounded-full bg-white text-[#6e0f1c] text-xs font-bold';
+    statusIcon.textContent = '!';
+  }
+
+  document.getElementById('result-score-heading').textContent = `Nilai Anda: ${scorePct}%`;
+  document.getElementById('result-score-meta').textContent =
+    `Terbaru: ${scorePct}% • Tertinggi: ${highestPct}% • Untuk lulus, Anda membutuhkan setidaknya 70%.`;
+
+  const certBtn = document.getElementById('btn-view-cert');
+  if (data.certificate_code) {
+    certBtn.href = `/certificate/${data.certificate_code}/`;
+    certBtn.classList.remove('hidden');
+  } else {
+    certBtn.classList.add('hidden');
+  }
+
+  const resultMap = {};
+  (data.results || []).forEach(r => {
+    resultMap[String(r.question_id)] = r;
+  });
+
+  const breakdown = document.getElementById('results-breakdown');
+  const questions = quizData?.questions || [];
+
+  breakdown.innerHTML = questions.map((q, idx) => {
+    const r = resultMap[String(q.id)] || {};
+    const isCorrect = !!r.is_correct;
+    const chosen = r.selected_option || selectedAnswers[String(q.id)] || '';
+
+    const opts = [
+      { key: 'A', text: q.option_a },
+      { key: 'B', text: q.option_b },
+      { key: 'C', text: q.option_c },
+      { key: 'D', text: q.option_d },
+      { key: 'E', text: q.option_e }
+    ].filter(o => o.text !== null && o.text !== undefined && String(o.text).trim() !== '');
+
+    const pointBadge = isCorrect
+      ? `<span class="shrink-0 text-[11px] font-medium text-emerald-700 dark:text-[#86efac] border border-emerald-300 dark:border-[#166534] bg-emerald-50 dark:bg-[#052e16] rounded-full px-2.5 py-0.5">1 / 1 poin</span>`
+      : `<span class="shrink-0 text-[11px] font-medium text-red-700 dark:text-[#fca5a5] border border-red-300 dark:border-[#7f1d1d] bg-red-50 dark:bg-[#2a0a0a] rounded-full px-2.5 py-0.5">0 / 1 poin</span>`;
+
+    const feedbackBox = isCorrect
+      ? `
+        <div class="mt-3 ml-6 rounded-md border border-emerald-300 dark:border-[#166534] bg-emerald-50 dark:bg-[#063b1c] px-4 py-3 text-xs text-emerald-950 dark:text-[#dcfce7]">
+          <div class="font-semibold text-emerald-800 dark:text-[#86efac] mb-1">✓ Kerja bagus</div>
+          <p class="leading-relaxed">${escapeHtml(r.feedback || 'Jawaban Anda tepat dan sesuai dengan konsep pada modul ini.')}</p>
+        </div>
+      `
+      : `
+        <div class="mt-3 ml-6 rounded-md border border-red-200 dark:border-[#3f2020] bg-red-50 dark:bg-[#211414] px-4 py-3 text-xs text-red-950 dark:text-[#fecaca]">
+          <div class="font-semibold text-red-700 dark:text-[#fca5a5] mb-1">⊗ Belum tepat</div>
+          <p class="leading-relaxed text-slate-700 dark:text-[#e5e7eb]">${escapeHtml(r.feedback || 'Jawaban Anda belum tepat. Silakan tinjau kembali materi modul ini.')}</p>
+        </div>
+      `;
+
+    return `
+      <div class="space-y-3 pb-6 border-b border-slate-200 dark:border-[#1f2937] last:border-b-0">
+        <div class="flex items-start justify-between gap-4">
+          <div class="flex items-start gap-3 text-[15px] leading-relaxed text-slate-900 dark:text-white font-medium">
+            <span class="text-slate-400 dark:text-[#9ca3af] font-normal select-none">${idx + 1}.</span>
+            <span>${escapeHtml(q.question_text)}</span>
+          </div>
+          ${pointBadge}
+        </div>
+
+        <div class="pl-6 space-y-1">
+          ${opts.map(opt => {
+            const isSelected = chosen === opt.key;
+            return `
+              <div class="flex items-start gap-3 px-3 py-2 rounded-md text-sm ${isSelected ? 'bg-slate-100 dark:bg-white/5 text-slate-900 dark:text-white font-medium' : 'text-slate-600 dark:text-[#9ca3af]'}">
+                <span class="mt-1 w-4 h-4 min-w-[16px] rounded-full border flex items-center justify-center ${isSelected ? 'border-[#0056D2] dark:border-[#9ab8f7]' : 'border-slate-400 dark:border-[#52525b]'}">
+                  ${isSelected ? '<span class="w-2 h-2 rounded-full bg-[#0056D2] dark:bg-[#9ab8f7]"></span>' : ''}
+                </span>
+                <span>${escapeHtml(opt.text)}</span>
+              </div>
+            `;
+          }).join('')}
+        </div>
+
+        ${feedbackBox}
+      </div>
+    `;
+  }).join('');
+}
+
+function resetToAttempt() {
+  selectedAnswers = {};
+  document.getElementById('honor-checkbox').checked = false;
+  document.getElementById('btn-submit-quiz').disabled = true;
+  document.getElementById('honor-hint').classList.remove('hidden');
+  document.getElementById('draft-saved-status').textContent = '';
+  renderQuestions();
+  showState('quiz-state-attempt');
+}
+
+function escapeHtml(str) {
+  if (str === null || str === undefined) return '';
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+</script>
+{% endblock %}

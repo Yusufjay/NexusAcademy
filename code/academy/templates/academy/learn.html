@@ -1,0 +1,976 @@
+{% extends "academy/base.html" %}
+
+{% block title %}Ruang Belajar — NexusAcademy{% endblock %}
+
+{% block extra_head %}
+<style>
+    html:not(.dark) #main-navbar .font-display.text-xl {
+        color: #0F2A56;
+    }
+    html:not(.dark) #main-navbar .text-sky-400 {
+        color: #0056D2;
+    }
+    html:not(.dark) #main-navbar button.text-slate-200 {
+        color: #334155;
+    }
+    html:not(.dark) #main-navbar button.text-slate-200:hover {
+        color: #0056D2;
+        background-color: #F1F5F9;
+    }
+    html:not(.dark) #main-navbar #profile-avatar-btn {
+        border-color: #CBD5E1;
+    }
+</style>
+{% endblock %}
+
+{% block navbar_header_class %}bg-white dark:bg-[#0B1220] text-[#0F2A56] dark:text-white border-b border-slate-200 dark:border-slate-800{% endblock %}
+{% block navbar_container_class %}w-full px-4 sm:px-6{% endblock %}
+{% block nav_links_wrap %}{% endblock %}
+{% block nav_search_wrap %}{% endblock %}
+
+{% block content %}
+<div class="w-full min-h-[calc(100vh-4rem)] flex flex-col bg-slate-50 dark:bg-black">
+    <!-- Banner Sertifikat 100% -->
+    <div id="certificate-banner" class="hidden mx-4 mt-4 p-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full bg-emerald-600 text-white flex items-center justify-center flex-shrink-0 font-bold">✓</div>
+            <div>
+                <h3 class="text-sm font-bold text-emerald-900 dark:text-emerald-200">Selamat! Anda telah menyelesaikan 100% modul dan lulus seluruh ujian kursus ini.</h3>
+                <p class="text-xs text-emerald-700 dark:text-emerald-300 mt-0.5">Sertifikat kelulusan resmi Anda sudah diterbitkan dan siap diunduh.</p>
+            </div>
+        </div>
+        <a id="certificate-link" href="#" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm text-center whitespace-nowrap transition">
+            Lihat &amp; Unduh Sertifikat
+        </a>
+    </div>
+
+    <!-- Error State -->
+    <div id="learn-error" class="hidden m-6 bg-white dark:bg-slate-900 rounded-2xl border border-red-200 dark:border-red-900 p-10 text-center">
+        <p id="learn-error-text" class="text-red-700 dark:text-red-400 font-semibold mb-4"></p>
+        <a href="/courses-api/" class="inline-flex px-5 py-2.5 rounded-xl bg-[#0056D2] text-white text-sm font-semibold hover:bg-[#00419E] transition">
+            Kembali ke Katalog Kursus
+        </a>
+    </div>
+
+    <!-- Coursera Edge-to-Edge Lecture Layout -->
+    <div id="learn-workspace" class="flex-1 flex items-stretch relative w-full">
+
+        <!-- 1. LEFT SIDEBAR: Target Hari Ini + Accordion Modules with Sub-items (Video, Bacaan/Lampiran, Tantangan Modul X) -->
+        <aside id="learn-sidebar" class="w-72 xl:w-80 flex-shrink-0 bg-white dark:bg-[#0B0F17] border-r border-slate-200 dark:border-slate-800 flex flex-col">
+            <div class="p-4 border-b border-slate-200 dark:border-slate-800">
+                <div class="flex items-start justify-between gap-2">
+                    <div class="min-w-0">
+                        <a href="/my-courses/" class="text-[11px] font-semibold text-[#0056D2] dark:text-sky-400 hover:underline inline-block mb-1">
+                            ← Pembelajaran Saya
+                        </a>
+                        <h1 id="learn-course-title" class="font-display font-bold text-sm text-[#0F2A56] dark:text-white leading-snug line-clamp-2">
+                            Memuat Kursus...
+                        </h1>
+                    </div>
+                    <button onclick="toggleLeftSidebar()" title="Tutup sidebar" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition flex-shrink-0">
+                        ✕
+                    </button>
+                </div>
+
+                <div class="mt-4 p-3.5 rounded-xl bg-slate-50 dark:bg-[#121824] border border-slate-200 dark:border-slate-800">
+                    <div class="flex items-center justify-between text-xs font-bold text-[#0F2A56] dark:text-white">
+                        <span id="learn-progress-text">Target hari ini • 0/0 item</span>
+                        <span id="learn-progress-percent" class="text-[#0056D2] dark:text-sky-400">0%</span>
+                    </div>
+                    <div class="mt-2 w-full h-1.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+                        <div id="learn-progress-bar" class="h-full bg-[#0056D2] rounded-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                    <p class="mt-2 text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
+                        Lulus seluruh Tantangan Modul (min. 70%) untuk membuka sertifikat resmi.
+                    </p>
+                </div>
+            </div>
+
+            <div class="flex-1 overflow-y-auto p-2.5 space-y-2 max-h-[calc(100vh-16rem)]" id="module-list">
+                <p class="text-xs text-slate-400 px-2 py-4">Memuat modul...</p>
+            </div>
+        </aside>
+
+        <!-- Reopen Sidebar Button -->
+        <button id="reopen-sidebar-btn" onclick="toggleLeftSidebar()" class="hidden fixed left-3 top-20 z-30 px-3 py-2 rounded-lg bg-[#0F2A56] text-white text-xs font-semibold shadow-lg border border-white/15 hover:bg-[#0056D2] transition">
+            ☰ Modul
+        </button>
+
+        <!-- 2. CENTER STAGE: Switches cleanly between (A) Video/Reading Item and (B) Quiz Intro View -->
+        <div class="flex-1 min-w-0 flex flex-col">
+
+            <!-- VIEW A: VIDEO & BACAAN / LAMPIRAN MATERI -->
+            <div id="stage-lesson-view" class="flex-1 p-3 sm:p-5 space-y-5">
+                <!-- Video Stage (hidden if reading-only item is active) -->
+                <div id="video-frame-wrapper" class="bg-black rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 shadow-sm w-full">
+                    <div id="video-stage" class="bg-black aspect-video w-full relative flex items-center justify-center">
+                        <div id="video-placeholder" class="flex flex-col items-center justify-center text-white p-6 text-center">
+                            <div class="w-16 h-16 rounded-full bg-white/15 border border-white/25 flex items-center justify-center mb-3">
+                                <svg class="w-8 h-8 text-white ml-1" fill="currentColor" viewBox="0 0 24 24">
+                                    <path d="M8 5v14l11-7z"></path>
+                                </svg>
+                            </div>
+                            <p id="video-title" class="font-display font-bold text-lg max-w-lg">Pilih Modul untuk Memulai</p>
+                            <p class="text-xs text-slate-300 mt-1.5 max-w-md">
+                                Tambahkan tautan YouTube, Vimeo, atau file video .mp4 pada field <code class="px-1 py-0.5 rounded bg-white/10">video_url</code> modul.
+                            </p>
+                            <a id="video-external-link" href="#" target="_blank" rel="noopener" class="hidden mt-4 px-4 py-2 rounded-full bg-[#0056D2] hover:bg-blue-500 text-white text-xs font-semibold transition">
+                                Buka Tautan Video Materi ↗
+                            </a>
+                        </div>
+                        <div id="video-embed-wrap" class="hidden w-full h-full"></div>
+                    </div>
+                </div>
+
+                <!-- Reading / Attachment Stage (shown when Sub-Item 2: Bacaan / Lampiran is active) -->
+                <div id="reading-frame-wrapper" class="hidden bg-white dark:bg-[#0D1117] rounded-xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 space-y-5">
+                    <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#0056D2] dark:text-sky-400">
+                        <span>📄 Bacaan &amp; Lampiran Materi</span>
+                    </div>
+                    <h2 id="reading-title" class="text-2xl font-display font-bold text-[#0F2A56] dark:text-white">-</h2>
+                    <div id="reading-body" class="text-sm sm:text-base text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-line">-</div>
+                    <div id="reading-attachment-box" class="pt-2"></div>
+                </div>
+
+                <!-- Title + Save Note Row -->
+                <div id="lesson-title-row" class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <span id="active-module-badge" class="inline-block px-2 py-0.5 rounded bg-blue-50 dark:bg-blue-900/40 text-[#0056D2] dark:text-sky-300 text-[10px] font-bold uppercase tracking-wide mb-1">
+                            Modul
+                        </span>
+                        <h2 id="active-module-title" class="text-xl sm:text-2xl font-display font-bold text-[#0F2A56] dark:text-white leading-tight">-</h2>
+                    </div>
+
+                    <button onclick="openRightDrawer('notes')" class="self-start sm:self-center inline-flex items-center gap-2 text-xs font-semibold text-[#0056D2] dark:text-sky-400 hover:underline whitespace-nowrap">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                        </svg>
+                        <span>Simpan Catatan</span>
+                    </button>
+                </div>
+
+                <!-- Topic Summary Box -->
+                <details open class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0D1117]">
+                    <summary class="px-4 py-3 text-xs sm:text-sm font-semibold text-[#0F2A56] dark:text-white cursor-pointer flex items-center justify-between select-none list-none">
+                        <span class="flex items-center gap-2">
+                            <span class="text-[#0056D2] dark:text-sky-400">✦</span>
+                            <span>Cari tahu selengkapnya tentang topik ini</span>
+                        </span>
+                        <span class="text-slate-400">▾</span>
+                    </summary>
+                    <div class="px-4 pb-4 space-y-3">
+                        <p id="active-module-desc" class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed whitespace-pre-line">-</p>
+                        <div class="flex flex-wrap gap-2 pt-1">
+                            <button type="button" onclick="openRightDrawer('transcript')" class="px-3 py-1.5 rounded-lg border border-blue-200 dark:border-sky-500/40 bg-blue-50/70 dark:bg-sky-950/30 text-[#0056D2] dark:text-sky-300 text-xs font-semibold hover:bg-blue-100 dark:hover:bg-sky-900/40 transition">
+                                Beri saya ringkasan
+                            </button>
+                            <button type="button" onclick="openRightDrawer('notes')" class="px-3 py-1.5 rounded-lg border border-blue-200 dark:border-sky-500/40 bg-blue-50/70 dark:bg-sky-950/30 text-[#0056D2] dark:text-sky-300 text-xs font-semibold hover:bg-blue-100 dark:hover:bg-sky-900/40 transition">
+                                Tulis catatan belajar
+                            </button>
+                            <button type="button" onclick="openRightDrawer('files')" class="px-3 py-1.5 rounded-lg border border-blue-200 dark:border-sky-500/40 bg-blue-50/70 dark:bg-sky-950/30 text-[#0056D2] dark:text-sky-300 text-xs font-semibold hover:bg-blue-100 dark:hover:bg-sky-900/40 transition">
+                                Lihat lampiran modul
+                            </button>
+                        </div>
+                    </div>
+                </details>
+
+                <!-- Action Bar: Tandai Selesai + Pergi ke item berikutnya -->
+                <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-200 dark:border-slate-800">
+                    <div id="lesson-action-hint" class="text-xs text-slate-500 dark:text-slate-400">
+                        Tandai item ini selesai untuk melanjutkan ke materi berikutnya.
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2.5 ml-auto">
+                        <button
+                            id="mark-complete-btn"
+                            type="button"
+                            onclick="markCurrentSubItemComplete()"
+                            class="px-4 py-2.5 rounded-lg border border-[#0056D2] text-[#0056D2] hover:bg-blue-50 dark:border-sky-400 dark:text-sky-300 dark:hover:bg-sky-950/40 text-xs sm:text-sm font-semibold whitespace-nowrap transition"
+                        >
+                            Tandai selesai
+                        </button>
+                        <button
+                            id="next-item-btn"
+                            type="button"
+                            onclick="goToNextSubItem()"
+                            disabled
+                            class="px-5 py-2.5 rounded-lg bg-slate-200 dark:bg-slate-800 text-slate-400 dark:text-slate-500 text-xs sm:text-sm font-semibold whitespace-nowrap transition cursor-not-allowed"
+                        >
+                            Pergi ke item berikutnya →
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Diskusi Modul -->
+                <div class="bg-white dark:bg-[#0D1117] rounded-xl border border-slate-200 dark:border-slate-800 p-5 mt-4">
+                    <h3 class="text-sm font-display font-bold text-[#0F2A56] dark:text-white mb-1">Diskusi Modul</h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">Ajukan pertanyaan atau bagikan catatan Anda bersama peserta lain</p>
+
+                    <form id="comment-form" class="mb-4 space-y-2.5">
+                        <textarea
+                            id="comment-input"
+                            rows="2"
+                            required
+                            placeholder="Tulis pertanyaan atau komentar Anda mengenai modul ini..."
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs sm:text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0056D2]/20 focus:border-[#0056D2]"
+                        ></textarea>
+                        <div class="flex items-center justify-between gap-3">
+                            <span id="comment-feedback" class="text-xs font-medium"></span>
+                            <button
+                                id="comment-submit-btn"
+                                type="submit"
+                                class="px-4 py-2 rounded-lg bg-[#0F2A56] hover:bg-[#0056D2] text-white text-xs font-semibold transition"
+                            >
+                                Kirim Komentar
+                            </button>
+                        </div>
+                    </form>
+
+                    <div id="comments-list" class="space-y-2.5">
+                        <p class="text-xs text-slate-400">Pilih modul untuk melihat diskusi.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VIEW B: HALAMAN PENGANTAR UJIAN (Tantangan Modul X — Light & Dark Mode) -->
+            <div id="stage-quiz-intro" class="hidden flex-1 bg-[#f8fafc] dark:bg-[#000000] text-slate-900 dark:text-white flex flex-col justify-between p-4 sm:p-8 lg:p-12 transition-colors">
+                <div class="max-w-4xl w-full mx-auto my-auto rounded-2xl overflow-hidden border border-slate-200 dark:border-white/10 shadow-xl dark:shadow-2xl bg-white dark:bg-[#0a0a0a]">
+                    <!-- Top Navy Banner (#0c2c5c) -->
+                    <div class="bg-[#0c2c5c] p-6 sm:p-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
+                        <div class="max-w-xl">
+                            <div class="text-xs font-semibold text-blue-200 mb-2">Tugas Dengan Nilai</div>
+                            <h2 id="intro-quiz-title" class="text-2xl sm:text-3xl font-bold text-white tracking-tight">Tantangan Modul 1</h2>
+                            <p class="mt-3 text-xs sm:text-sm text-blue-100/90 leading-relaxed">
+                                Penilaian ini dipantau untuk memastikan integritas akademik dan kemandirian belajar. Pastikan Anda telah mempelajari video dan bacaan pada modul ini sebelum memulai.
+                            </p>
+
+                            <div class="mt-6 flex flex-wrap items-center gap-3">
+                                <button
+                                    id="intro-start-btn"
+                                    onclick="startModuleExam()"
+                                    class="px-6 py-2.5 rounded-lg bg-[#9ab8f7] hover:bg-[#b5ccfa] text-[#0c1d3d] font-bold text-sm shadow-sm transition"
+                                >
+                                    Mulai tugas
+                                </button>
+                                <span id="intro-status-badge" class="hidden px-3 py-1.5 rounded-lg text-xs font-semibold"></span>
+                            </div>
+                        </div>
+
+                        <!-- Isometric Books/Pedestal Illustration -->
+                        <div class="hidden sm:block flex-shrink-0">
+                            <svg width="180" height="140" viewBox="0 0 180 140" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                <path d="M90 124L142 96L90 68L38 96L90 124Z" fill="#FB923C"/>
+                                <path d="M38 96V108L90 136V124L38 96Z" fill="#F97316"/>
+                                <path d="M142 96V108L90 136V124L142 96Z" fill="#EA580C"/>
+                                <path d="M90 112L128 92L90 72L52 92L90 112Z" fill="#FDE047"/>
+                                <ellipse cx="90" cy="92" rx="14" ry="8" fill="#064E3B"/>
+                                <!-- Floating Book Center -->
+                                <path d="M68 42L96 28L122 44L94 58L68 42Z" fill="#E9D5FF"/>
+                                <path d="M68 42V66L94 82V58L68 42Z" fill="#C084FC"/>
+                                <path d="M94 58V82L122 68V44L94 58Z" fill="#9333EA"/>
+                                <!-- Small Books -->
+                                <path d="M34 56L54 46L66 56L46 66L34 56Z" fill="#FACC15"/>
+                                <path d="M132 54L150 44L160 56L142 66L132 54Z" fill="#60A5FA"/>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <!-- Bottom Area (Follows Light / Dark Mode) -->
+                    <div class="bg-white dark:bg-[#0a0a0a] p-6 sm:p-10 grid grid-cols-1 md:grid-cols-12 gap-6 items-start border-t border-slate-200 dark:border-white/10">
+                        <div class="md:col-span-7 space-y-3">
+                            <p class="text-sm text-slate-800 dark:text-slate-200 font-medium">
+                                Anda harus menyelesaikan tugas ini agar dapat lulus dalam kursus ini.
+                            </p>
+                            <button type="button" onclick="reviewLearningObjectives()" class="text-xs sm:text-sm font-semibold text-[#0056D2] dark:text-[#7da6f9] hover:underline">
+                                Tinjau Tujuan Pembelajaran
+                            </button>
+                            <div id="intro-last-score-info" class="hidden pt-2 text-xs text-slate-500 dark:text-slate-400"></div>
+                        </div>
+
+                        <div class="md:col-span-5 rounded-xl border border-slate-200 dark:border-white/15 bg-slate-50 dark:bg-[#111111] p-5 space-y-3">
+                            <h3 class="text-sm font-bold text-slate-900 dark:text-white">Apa yang diharapkan</h3>
+                            <div class="flex items-start gap-2.5 text-xs text-slate-600 dark:text-slate-300">
+                                <span>📅</span>
+                                <div>
+                                    <div class="font-semibold text-slate-900 dark:text-white">Tenggat waktu</div>
+                                    <div class="text-slate-500 dark:text-slate-400" id="intro-deadline-text">Fleksibel • Sesuai jadwal langganan</div>
+                                </div>
+                            </div>
+                            <div class="flex items-start gap-2.5 text-xs text-slate-600 dark:text-slate-300">
+                                <span>↻</span>
+                                <div>
+                                    <div class="font-semibold text-slate-900 dark:text-white">3 upaya</div>
+                                    <div class="text-slate-500 dark:text-slate-400">setiap 23 jam</div>
+                                </div>
+                            </div>
+                            <div class="flex items-start gap-2.5 text-xs text-slate-600 dark:text-slate-300">
+                                <span>✓</span>
+                                <div>
+                                    <div class="font-semibold text-slate-900 dark:text-white">Nilai minimum kelulusan: 70%</div>
+                                    <div class="text-slate-500 dark:text-slate-400" id="intro-question-count">10 soal pilihan ganda</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bottom Right Navigation -->
+                <div class="max-w-4xl w-full mx-auto pt-6 flex justify-end">
+                    <button
+                        id="intro-next-module-btn"
+                        onclick="goToNextModule()"
+                        class="hidden px-5 py-2.5 rounded-lg bg-slate-200 hover:bg-slate-300 dark:bg-[#1a1a1a] dark:hover:bg-[#2a2a2a] border border-slate-300 dark:border-white/15 text-slate-900 dark:text-white text-xs sm:text-sm font-semibold transition"
+                    >
+                        Pergi ke item berikutnya →
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. SLIDE-OUT RIGHT DRAWER (Tertutup secara default) -->
+        <aside id="right-drawer" class="hidden w-80 flex-shrink-0 bg-white dark:bg-[#0B0F17] border-l border-slate-200 dark:border-slate-800 flex flex-col">
+            <div class="px-4 py-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                <h3 id="drawer-title" class="font-display font-bold text-sm text-[#0F2A56] dark:text-white">Salinan</h3>
+                <button onclick="closeRightDrawer()" class="p-1 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition" title="Tutup panel">✕</button>
+            </div>
+
+            <div id="rpanel-transcript" class="hidden p-4 text-xs text-slate-600 dark:text-slate-300 leading-relaxed space-y-2 overflow-y-auto max-h-[calc(100vh-10rem)]">
+                <div class="font-bold text-[#0F2A56] dark:text-white text-xs">Ringkasan &amp; Salinan Materi</div>
+                <p id="rail-transcript-text">Pilih modul untuk melihat ringkasan materi.</p>
+            </div>
+
+            <div id="rpanel-notes" class="hidden p-4 space-y-3">
+                <div class="font-bold text-[#0F2A56] dark:text-white text-xs">Catatan Pribadi</div>
+                <textarea id="rail-note-input" rows="10" placeholder="Tulis catatan penting dari video ini..." class="w-full p-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-[#0056D2]"></textarea>
+                <button onclick="savePersonalNote()" class="w-full py-2.5 rounded-xl bg-[#0056D2] hover:bg-[#00419E] text-white text-xs font-semibold transition">Simpan Catatan</button>
+            </div>
+
+            <div id="rpanel-files" class="hidden p-4 text-xs text-slate-600 dark:text-slate-300 space-y-3">
+                <div class="font-bold text-[#0F2A56] dark:text-white text-xs">Lampiran Modul</div>
+                <div id="rail-files-list">Tidak ada file lampiran untuk modul ini.</div>
+            </div>
+        </aside>
+
+        <!-- 4. SLIM RIGHT ICON RAIL (Salinan, Catatan, File) -->
+        <nav id="right-icon-rail" class="w-16 flex-shrink-0 bg-white dark:bg-[#0B0F17] border-l border-slate-200 dark:border-slate-800 flex flex-col items-center py-4 gap-3">
+            <button onclick="toggleRightDrawer('transcript')" id="rtab-transcript" title="Salinan / Ringkasan" class="rtab-btn w-12 py-2.5 rounded-xl flex flex-col items-center gap-1 text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-[#0056D2] dark:hover:text-white transition">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                <span class="text-[10px] font-medium">Salinan</span>
+            </button>
+            <button onclick="toggleRightDrawer('notes')" id="rtab-notes" title="Catatan Pribadi" class="rtab-btn w-12 py-2.5 rounded-xl flex flex-col items-center gap-1 text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-[#0056D2] dark:hover:text-white transition">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+                <span class="text-[10px] font-medium">Catatan</span>
+            </button>
+            <button onclick="toggleRightDrawer('files')" id="rtab-files" title="File & Lampiran" class="rtab-btn w-12 py-2.5 rounded-xl flex flex-col items-center gap-1 text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-[#0056D2] dark:hover:text-white transition">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"></path></svg>
+                <span class="text-[10px] font-medium">File</span>
+            </button>
+        </nav>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    const COURSE_ID = Number("{{ course_id }}");
+    let courseData = null;
+    let activeContentId = null;
+    let activeSubType = 'video'; // 'video' | 'reading' | 'quiz'
+    let expandedModuleId = null;
+    let activeDrawerTab = null;
+
+    function toggleLeftSidebar() {
+        const sidebar = document.getElementById('learn-sidebar');
+        const reopenBtn = document.getElementById('reopen-sidebar-btn');
+        const isHidden = sidebar.classList.toggle('hidden');
+        reopenBtn.classList.toggle('hidden', !isHidden);
+    }
+
+    function openRightDrawer(tab) {
+        const titles = { transcript: 'Salinan', notes: 'Catatan', files: 'File & Lampiran' };
+        activeDrawerTab = tab;
+        document.getElementById('right-drawer').classList.remove('hidden');
+        document.getElementById('drawer-title').textContent = titles[tab] || tab;
+
+        ['transcript', 'notes', 'files'].forEach((key) => {
+            const btn = document.getElementById(`rtab-${key}`);
+            const panel = document.getElementById(`rpanel-${key}`);
+            if (key === tab) {
+                btn.classList.add('bg-blue-50', 'dark:bg-slate-800', 'text-[#0056D2]', 'dark:text-sky-400');
+                btn.classList.remove('text-slate-500', 'dark:text-slate-400');
+                panel.classList.remove('hidden');
+            } else {
+                btn.classList.remove('bg-blue-50', 'dark:bg-slate-800', 'text-[#0056D2]', 'dark:text-sky-400');
+                btn.classList.add('text-slate-500', 'dark:text-slate-400');
+                panel.classList.add('hidden');
+            }
+        });
+    }
+
+    function closeRightDrawer() {
+        activeDrawerTab = null;
+        document.getElementById('right-drawer').classList.add('hidden');
+        document.querySelectorAll('.rtab-btn').forEach((btn) => {
+            btn.classList.remove('bg-blue-50', 'dark:bg-slate-800', 'text-[#0056D2]', 'dark:text-sky-400');
+            btn.classList.add('text-slate-500', 'dark:text-slate-400');
+        });
+    }
+
+    function toggleRightDrawer(tab) {
+        if (activeDrawerTab === tab) closeRightDrawer();
+        else openRightDrawer(tab);
+    }
+
+    function buildVideoEmbed(url) {
+        if (!url) return null;
+        const clean = url.trim();
+        const ytMatch = clean.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+        if (ytMatch) {
+            return { type: 'iframe', src: `https://www.youtube.com/embed/${ytMatch[1]}?rel=0&modestbranding=1` };
+        }
+        const vimeoMatch = clean.match(/vimeo\.com\/(?:video\/)?(\d+)/);
+        if (vimeoMatch) {
+            return { type: 'iframe', src: `https://player.vimeo.com/video/${vimeoMatch[1]}` };
+        }
+        if (/\.(mp4|webm|ogg)(\?.*)?$/i.test(clean)) {
+            return { type: 'video', src: clean };
+        }
+        return null;
+    }
+
+    function renderVideoStage(mod) {
+        const placeholder = document.getElementById('video-placeholder');
+        const embedWrap = document.getElementById('video-embed-wrap');
+        const externalLink = document.getElementById('video-external-link');
+        document.getElementById('video-title').textContent = mod.name;
+        embedWrap.innerHTML = '';
+
+        const embed = buildVideoEmbed(mod.video_url);
+        if (embed && embed.type === 'iframe') {
+            placeholder.classList.add('hidden');
+            embedWrap.classList.remove('hidden');
+            embedWrap.innerHTML = `<iframe class="w-full h-full" src="${escapeHtml(embed.src)}" title="${escapeHtml(mod.name)}" frameborder="0" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`;
+            return;
+        }
+        if (embed && embed.type === 'video') {
+            placeholder.classList.add('hidden');
+            embedWrap.classList.remove('hidden');
+            embedWrap.innerHTML = `<video class="w-full h-full bg-black" controls preload="metadata"><source src="${escapeHtml(embed.src)}">Browser Anda tidak mendukung pemutar video HTML5.</video>`;
+            return;
+        }
+        embedWrap.classList.add('hidden');
+        placeholder.classList.remove('hidden');
+        if (mod.video_url) {
+            externalLink.href = mod.video_url;
+            externalLink.classList.remove('hidden');
+        } else {
+            externalLink.classList.add('hidden');
+        }
+    }
+
+    function savePersonalNote() {
+        if (!activeContentId) return;
+        localStorage.setItem(`nexus_note_mod_${activeContentId}`, document.getElementById('rail-note-input').value);
+        showToast('Catatan pribadi disimpan!', 'success');
+    }
+
+    function reviewLearningObjectives() {
+        if (!activeContentId) return;
+        selectSubItem(activeContentId, 'reading');
+    }
+
+    function startModuleExam() {
+        if (!activeContentId) return;
+        // Tampilkan loading huruf "N" saja saat masuk ke halaman ujian
+        showNexusLoader();
+        setTimeout(() => {
+            window.location.href = `/learn/${COURSE_ID}/quiz/${activeContentId}/`;
+        }, 550);
+    }
+
+    (async function initLearnPage() {
+        const user = await window.nexusAuthReady;
+        if (!user) {
+            window.location.href = `/login/?next=${encodeURIComponent(window.location.pathname)}`;
+            return;
+        }
+
+        const params = new URLSearchParams(window.location.search);
+        const modParam = Number(params.get('module')) || null;
+        const tabParam = params.get('item') || 'video';
+
+        // Loading huruf "N" hanya saat masuk halaman modul
+        showNexusLoader();
+        await loadCourseContents(modParam, tabParam);
+        hideNexusLoader();
+    })();
+
+    async function loadCourseContents(preserveActiveId = null, preferredSubType = 'video') {
+        try {
+            const res = await NexusAuth.fetchWithAuth(`/api/v2/course/${COURSE_ID}/contents/`);
+            if (res.status === 401) {
+                NexusAuth.clearAuth();
+                window.location.href = `/login/?next=${encodeURIComponent(window.location.pathname)}`;
+                return;
+            }
+            const data = await res.json();
+            if (!res.ok) {
+                document.getElementById('learn-workspace').classList.add('hidden');
+                document.getElementById('learn-error-text').textContent = data.detail || 'Anda belum terdaftar di kursus ini.';
+                document.getElementById('learn-error').classList.remove('hidden');
+                return;
+            }
+
+            courseData = data;
+            document.getElementById('learn-course-title').textContent = data.course_name;
+            updateProgressUI(data.completed_modules, data.total_modules, data.progress_percent, data.certificate_code);
+            refreshSubItemProgressBar();
+
+            if (data.contents && data.contents.length > 0) {
+                const targetId = preserveActiveId && data.contents.some((c) => c.id === preserveActiveId)
+                    ? preserveActiveId
+                    : data.contents[0].id;
+                expandedModuleId = targetId;
+                selectSubItem(targetId, preferredSubType, false);
+            } else {
+                renderModuleSidebar([]);
+                document.getElementById('active-module-title').textContent = 'Belum ada modul di kursus ini';
+                document.getElementById('active-module-desc').textContent = 'Admin atau mentor belum menambahkan konten modul.';
+            }
+        } catch (err) {
+            document.getElementById('learn-workspace').classList.add('hidden');
+            document.getElementById('learn-error-text').textContent = 'Gagal memuat materi kursus.';
+            document.getElementById('learn-error').classList.remove('hidden');
+        }
+    }
+
+    async function updateProgressUI(completed, total, percent, certCode = null) {
+        const pct = Number(percent || 0);
+        document.getElementById('learn-progress-text').textContent = `Target hari ini • ${completed}/${total} item`;
+        document.getElementById('learn-progress-percent').textContent = `${pct}%`;
+
+        const bar = document.getElementById('learn-progress-bar');
+        bar.style.width = `${pct}%`;
+        bar.className = pct >= 100
+            ? 'h-full bg-emerald-500 rounded-full transition-all duration-500'
+            : 'h-full bg-[#0056D2] rounded-full transition-all duration-500';
+
+        if (certCode) {
+            document.getElementById('certificate-link').href = `/certificate/${encodeURIComponent(certCode)}/`;
+            document.getElementById('certificate-banner').classList.remove('hidden');
+        }
+    }
+
+    function toggleModuleAccordion(moduleId) {
+        if (expandedModuleId === moduleId) {
+            expandedModuleId = null;
+            renderModuleSidebar(courseData.contents);
+            return;
+        }
+        expandedModuleId = moduleId;
+        // Berpindah modul -> tampilkan loading huruf "N" singkat
+        if (activeContentId !== moduleId) {
+            showNexusLoader();
+            setTimeout(() => {
+                selectSubItem(moduleId, 'video', false);
+                hideNexusLoader();
+            }, 350);
+        } else {
+            renderModuleSidebar(courseData.contents);
+        }
+    }
+
+    function renderModuleSidebar(contents) {
+        const list = document.getElementById('module-list');
+        if (!contents || contents.length === 0) {
+            list.innerHTML = '<p class="text-xs text-slate-400 px-2 py-4">Belum ada modul tersedia.</p>';
+            return;
+        }
+
+        list.innerHTML = contents.map((item, idx) => {
+            const modNum = idx + 1;
+            const isExpanded = item.id === expandedModuleId;
+            const isCurrentMod = item.id === activeContentId;
+
+            const isVideoActive = isCurrentMod && activeSubType === 'video';
+            const isReadingActive = isCurrentMod && activeSubType === 'reading';
+            const isQuizActive = isCurrentMod && activeSubType === 'quiz';
+
+            let quizSubtext = `Tugas Dengan Nilai • ${item.question_count || 10} soal`;
+            if (item.quiz_passed) {
+                quizSubtext = `Lulus ✓ (${item.quiz_score}%)`;
+            } else if (item.quiz_score !== null && item.quiz_score !== undefined) {
+                quizSubtext = `Belum Lulus (${item.quiz_score}%)`;
+            }
+
+            const isVideoDone = isSubItemDone(item, 'video');
+            const isReadingDone = isSubItemDone(item, 'reading');
+
+            return `
+                <div class="rounded-xl border ${isCurrentMod ? 'border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-[#111622]' : 'border-transparent'} overflow-hidden">
+                    <!-- Accordion Header -->
+                    <button
+                        onclick="toggleModuleAccordion(${item.id})"
+                        class="w-full text-left px-3 py-2.5 flex items-center justify-between gap-2 hover:bg-slate-100/70 dark:hover:bg-slate-800/60 transition"
+                    >
+                        <div class="min-w-0">
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Modul ${modNum}</span>
+                            <span class="text-xs font-bold text-[#0F2A56] dark:text-white line-clamp-2">${escapeHtml(item.name)}</span>
+                        </div>
+                        <span class="text-slate-400 text-xs flex-shrink-0 transition-transform ${isExpanded ? 'rotate-180' : ''}">▾</span>
+                    </button>
+
+                    <!-- Sub-Items (Video, Bacaan/Lampiran, Tantangan Modul X) -->
+                    <div class="${isExpanded ? 'block' : 'hidden'} px-1.5 pb-2 space-y-1">
+                        <!-- Item 1: Video -->
+                        <button
+                            onclick="selectSubItem(${item.id}, 'video', true)"
+                            class="w-full text-left px-2.5 py-2 rounded-lg flex items-start gap-2.5 transition ${isVideoActive ? 'bg-[#0056D2]/15 text-[#0056D2] dark:bg-[#162844] dark:text-white' : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70'}"
+                        >
+                            <span class="mt-0.5 w-4 h-4 rounded-full flex items-center justify-center flex-shrink-0 text-[10px] font-bold ${isVideoDone ? 'bg-emerald-600 text-white' : ''}">
+                                ${isVideoDone ? '✓' : '▶'}
+                            </span>
+                            <div class="min-w-0">
+                                <div class="text-xs font-semibold line-clamp-1">${escapeHtml(item.name)}</div>
+                                <div class="text-[10px] ${isVideoDone ? 'text-emerald-600 dark:text-emerald-400 font-semibold' : 'text-slate-400'}">${isVideoDone ? 'Selesai • Video' : 'Video pembelajaran'}</div>
+                            </div>
+                        </button>
+
+                        <!-- Item 2: Bacaan / Lampiran -->
+                        <button
+                            onclick="selectSubItem(${item.id}, 'reading', true)"
+                            class="w-full text-left px-2.5 py-2 rounded-lg flex items-start gap-2.5 transition ${isReadingActive ? 'bg-[#0056D2]/15 text-[#0056D2] dark:bg-[#162844] dark:text-white' : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70'}"
+                        >
+                            <span class="mt-0.5 w-4 h-4 rounded-full flex items-center justify-center flex-shrink-0 text-[10px] font-bold ${isReadingDone ? 'bg-emerald-600 text-white' : ''}">
+                                ${isReadingDone ? '✓' : '📄'}
+                            </span>
+                            <div class="min-w-0">
+                                <div class="text-xs font-semibold line-clamp-1">Ringkasan &amp; Lampiran Materi</div>
+                                <div class="text-[10px] ${isReadingDone ? 'text-emerald-600 dark:text-emerald-400 font-semibold' : 'text-slate-400'}">${isReadingDone ? 'Selesai • Bacaan' : (item.file_attachment ? 'Bacaan • File Lampiran' : 'Bacaan • 5 mnt')}</div>
+                            </div>
+                        </button>
+
+                        <!-- Item 3 (Bottom): Tantangan Modul X (Quiz) -->
+                        ${item.has_quiz ? `
+                        <button
+                            onclick="selectSubItem(${item.id}, 'quiz', true)"
+                            class="w-full text-left px-2.5 py-2 rounded-lg flex items-start gap-2.5 transition ${isQuizActive ? 'bg-[#0c2c5c] text-white' : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70'}"
+                        >
+                            <span class="mt-0.5 w-4 h-4 rounded-full flex items-center justify-center flex-shrink-0 text-[10px] font-bold ${item.quiz_passed ? 'bg-emerald-600 text-white' : 'border border-slate-400 text-slate-400'}">
+                                ${item.quiz_passed ? '✓' : '★'}
+                            </span>
+                            <div class="min-w-0">
+                                <div class="text-xs font-semibold line-clamp-1">Tantangan Modul ${modNum}</div>
+                                <div class="text-[10px] ${isQuizActive ? 'text-blue-200' : (item.quiz_passed ? 'text-emerald-600 dark:text-emerald-400 font-semibold' : 'text-slate-400')}">${escapeHtml(quizSubtext)}</div>
+                            </div>
+                        </button>
+                        ` : ''}
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    function selectSubItem(contentId, subType, userInitiated = false) {
+        if (!courseData || !courseData.contents) return;
+        const idx = courseData.contents.findIndex((c) => c.id === contentId);
+        if (idx === -1) return;
+        const mod = courseData.contents[idx];
+        const modNum = idx + 1;
+
+        const switchedModule = activeContentId !== contentId;
+        activeContentId = mod.id;
+        activeSubType = subType;
+        expandedModuleId = mod.id;
+
+        // Perpindahan antar materi pembelajaran biasa (video/bacaan) INSTAN tanpa overlay loading.
+        // Loading "N" hanya muncul jika berpindah modul baru.
+        if (userInitiated && switchedModule) {
+            showNexusLoader();
+            setTimeout(() => hideNexusLoader(), 300);
+        }
+
+        renderModuleSidebar(courseData.contents);
+
+        const lessonView = document.getElementById('stage-lesson-view');
+        const quizIntroView = document.getElementById('stage-quiz-intro');
+        const rail = document.getElementById('right-icon-rail');
+
+        if (subType === 'quiz') {
+            // Tampilkan Halaman Pengantar Ujian (tanpa video!)
+            lessonView.classList.add('hidden');
+            rail.classList.add('hidden');
+            closeRightDrawer();
+            quizIntroView.classList.remove('hidden');
+
+            document.getElementById('intro-quiz-title').textContent = `Tantangan Modul ${modNum}`;
+            document.getElementById('intro-question-count').textContent = `${mod.question_count || 10} soal pilihan ganda`;
+
+            const startBtn = document.getElementById('intro-start-btn');
+            const statusBadge = document.getElementById('intro-status-badge');
+            const lastScoreInfo = document.getElementById('intro-last-score-info');
+
+            if (mod.quiz_passed) {
+                startBtn.textContent = 'Coba lagi';
+                statusBadge.textContent = `Lulus • Nilai Tertinggi: ${mod.quiz_score}%`;
+                statusBadge.className = 'px-3 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-xs font-semibold';
+                statusBadge.classList.remove('hidden');
+                lastScoreInfo.textContent = `Anda telah lulus Tantangan Modul ${modNum} dengan nilai ${mod.quiz_score}%.`;
+                lastScoreInfo.classList.remove('hidden');
+            } else if (mod.quiz_score !== null && mod.quiz_score !== undefined) {
+                startBtn.textContent = 'Coba lagi';
+                statusBadge.textContent = `Belum Lulus • Nilai: ${mod.quiz_score}% (Min. 70%)`;
+                statusBadge.className = 'px-3 py-1.5 rounded-lg bg-red-500/20 border border-red-400/40 text-red-200 text-xs font-semibold';
+                statusBadge.classList.remove('hidden');
+                lastScoreInfo.textContent = `Nilai terakhir Anda ${mod.quiz_score}%. Raih minimal 70% untuk lulus modul ini.`;
+                lastScoreInfo.classList.remove('hidden');
+            } else {
+                startBtn.textContent = 'Mulai tugas';
+                statusBadge.classList.add('hidden');
+                lastScoreInfo.classList.add('hidden');
+            }
+
+            const introNextBtn = document.getElementById('intro-next-module-btn');
+            introNextBtn.classList.toggle('hidden', idx >= courseData.contents.length - 1);
+            return;
+        }
+
+        // Tampilkan Video atau Bacaan/Lampiran (Instan tanpa loading)
+        quizIntroView.classList.add('hidden');
+        lessonView.classList.remove('hidden');
+        rail.classList.remove('hidden');
+
+        const videoWrapper = document.getElementById('video-frame-wrapper');
+        const readingWrapper = document.getElementById('reading-frame-wrapper');
+        const titleRow = document.getElementById('lesson-title-row');
+
+        if (subType === 'reading') {
+            videoWrapper.classList.add('hidden');
+            titleRow.classList.add('hidden');
+            readingWrapper.classList.remove('hidden');
+            document.getElementById('reading-title').textContent = `${mod.name} — Ringkasan & Lampiran`;
+            document.getElementById('reading-body').textContent = mod.description || '-';
+
+            const attachBox = document.getElementById('reading-attachment-box');
+            if (mod.file_attachment) {
+                const fileName = decodeURIComponent(mod.file_attachment.split('/').pop() || 'Lampiran');
+                attachBox.innerHTML = `
+                    <a href="${escapeHtml(mod.file_attachment)}" download target="_blank" rel="noopener" class="inline-flex items-center gap-3 px-4 py-3 rounded-xl bg-blue-50 dark:bg-slate-800 border border-blue-200 dark:border-slate-700 text-[#0056D2] dark:text-sky-300 text-xs sm:text-sm font-semibold hover:bg-blue-100 dark:hover:bg-slate-700 transition">
+                        <span>📎</span>
+                        <span>Unduh Lampiran: ${escapeHtml(fileName)}</span>
+                    </a>
+                `;
+            } else {
+                attachBox.innerHTML = '<span class="text-xs text-slate-400">Tidak ada file lampiran tambahan pada modul ini.</span>';
+            }
+        } else {
+            readingWrapper.classList.add('hidden');
+            videoWrapper.classList.remove('hidden');
+            titleRow.classList.remove('hidden');
+            renderVideoStage(mod);
+        }
+
+        document.getElementById('active-module-badge').textContent = `Modul ${modNum} dari ${courseData.contents.length}`;
+        document.getElementById('active-module-title').textContent = mod.name;
+        document.getElementById('active-module-desc').textContent = mod.description || '-';
+        document.getElementById('rail-transcript-text').textContent = mod.description || 'Belum ada ringkasan materi.';
+        document.getElementById('rail-note-input').value = localStorage.getItem(`nexus_note_mod_${mod.id}`) || '';
+
+        const filesEl = document.getElementById('rail-files-list');
+        if (mod.file_attachment) {
+            const fileName = decodeURIComponent(mod.file_attachment.split('/').pop() || 'Lampiran');
+            filesEl.innerHTML = `
+                <a href="${escapeHtml(mod.file_attachment)}" download target="_blank" rel="noopener" class="flex items-start gap-2.5 p-3 rounded-xl bg-blue-50 dark:bg-slate-800 border border-blue-200 dark:border-slate-700 text-[#0056D2] dark:text-sky-300 hover:bg-blue-100 dark:hover:bg-slate-700 transition">
+                    <span class="text-base leading-none">📎</span>
+                    <div class="min-w-0">
+                        <div class="font-bold text-xs break-all">${escapeHtml(fileName)}</div>
+                        <div class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">Klik untuk mengunduh file</div>
+                    </div>
+                </a>
+            `;
+        } else {
+            filesEl.textContent = 'Tidak ada file lampiran untuk modul ini.';
+        }
+
+        loadModuleComments(mod.id);
+        updateSubItemActionButtons(mod);
+    }
+
+    function getSubItemStorageKey(contentId, subType) {
+        return `nexus_item_done_${COURSE_ID}_${contentId}_${subType}`;
+    }
+
+    function isSubItemDone(mod, subType) {
+        if (!mod) return false;
+        if (mod.is_completed) return true;
+        return localStorage.getItem(getSubItemStorageKey(mod.id, subType)) === '1';
+    }
+
+    function updateSubItemActionButtons(mod) {
+        const markBtn = document.getElementById('mark-complete-btn');
+        const nextBtn = document.getElementById('next-item-btn');
+        const hintEl = document.getElementById('lesson-action-hint');
+        if (!markBtn || !nextBtn) return;
+
+        const done = isSubItemDone(mod, activeSubType);
+        if (done) {
+            markBtn.textContent = '✓ Selesai';
+            markBtn.className = 'px-4 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold whitespace-nowrap transition';
+            nextBtn.disabled = false;
+            nextBtn.className = 'px-5 py-2.5 rounded-lg bg-[#0056D2] hover:bg-[#00419E] text-white text-xs sm:text-sm font-semibold whitespace-nowrap transition cursor-pointer shadow-sm';
+            if (hintEl) hintEl.textContent = 'Item selesai! Anda dapat melanjutkan ke item berikutnya.';
+        } else {
+            markBtn.textContent = 'Tandai selesai';
+            markBtn.className = 'px-4 py-2.5 rounded-lg border border-[#0056D2] text-[#0056D2] hover:bg-blue-50 dark:border-sky-400 dark:text-sky-300 dark:hover:bg-sky-950/40 text-xs sm:text-sm font-semibold whitespace-nowrap transition';
+            nextBtn.disabled = true;
+            nextBtn.className = 'px-5 py-2.5 rounded-lg bg-slate-200 dark:bg-slate-800 text-slate-400 dark:text-slate-500 text-xs sm:text-sm font-semibold whitespace-nowrap transition cursor-not-allowed';
+            if (hintEl) hintEl.textContent = 'Klik "Tandai selesai" terlebih dahulu untuk mengaktifkan tombol berikutnya.';
+        }
+    }
+
+    function refreshSubItemProgressBar() {
+        if (!courseData || !courseData.contents) return;
+        let totalItems = 0;
+        let doneItems = 0;
+        courseData.contents.forEach((m) => {
+            totalItems += 2;
+            if (isSubItemDone(m, 'video')) doneItems += 1;
+            if (isSubItemDone(m, 'reading')) doneItems += 1;
+            if (m.has_quiz) {
+                totalItems += 1;
+                if (m.quiz_passed) doneItems += 1;
+            }
+        });
+        const pct = totalItems > 0 ? Math.round((doneItems / totalItems) * 100) : 0;
+        document.getElementById('learn-progress-text').textContent = `Target hari ini • ${doneItems}/${totalItems} item`;
+        document.getElementById('learn-progress-percent').textContent = `${pct}%`;
+        document.getElementById('learn-progress-bar').style.width = `${pct}%`;
+    }
+
+    async function markCurrentSubItemComplete() {
+        if (!courseData || !courseData.contents || !activeContentId) return;
+        const mod = courseData.contents.find((c) => c.id === activeContentId);
+        if (!mod) return;
+
+        localStorage.setItem(getSubItemStorageKey(mod.id, activeSubType), '1');
+
+        if (!mod.has_quiz) {
+            try {
+                const res = await NexusAuth.fetchWithAuth(`/api/v2/content/${mod.id}/complete/`, { method: 'POST' });
+                if (res.ok) {
+                    const data = await res.json();
+                    mod.is_completed = true;
+                    updateProgressUI(data.completed_modules, data.total_modules, data.progress_percent, data.certificate_code);
+                }
+            } catch (e) {}
+        }
+
+        if (typeof NexusSound !== 'undefined') {
+            NexusSound.playSuccess();
+        }
+        renderModuleSidebar(courseData.contents);
+        updateSubItemActionButtons(mod);
+        refreshSubItemProgressBar();
+        showToast('Item ditandai selesai!', 'success');
+    }
+
+    function goToNextSubItem() {
+        if (!courseData || !courseData.contents) return;
+        const idx = courseData.contents.findIndex((c) => c.id === activeContentId);
+        if (idx === -1) return;
+        const mod = courseData.contents[idx];
+        if (!isSubItemDone(mod, activeSubType)) return;
+
+        if (activeSubType === 'video') {
+            selectSubItem(mod.id, 'reading', false);
+        } else if (activeSubType === 'reading' && mod.has_quiz) {
+            selectSubItem(mod.id, 'quiz', false);
+        } else {
+            goToNextModule();
+        }
+    }
+
+    function goToNextModule() {
+        if (!courseData || !courseData.contents) return;
+        const idx = courseData.contents.findIndex((c) => c.id === activeContentId);
+        if (idx >= 0 && idx < courseData.contents.length - 1) {
+            selectSubItem(courseData.contents[idx + 1].id, 'video', true);
+        }
+    }
+
+    async function loadModuleComments(contentId) {
+        const listEl = document.getElementById('comments-list');
+        listEl.innerHTML = '<p class="text-xs text-slate-400">Memuat diskusi...</p>';
+
+        try {
+            const res = await NexusAuth.fetchWithAuth(`/api/v2/content/${contentId}/comments/`);
+            const data = await res.json();
+            if (!res.ok) {
+                listEl.innerHTML = '<p class="text-xs text-slate-400">Gagal memuat komentar.</p>';
+                return;
+            }
+            if (!data.comments || data.comments.length === 0) {
+                listEl.innerHTML = '<p class="text-xs text-slate-400 py-2">Belum ada komentar pada modul ini. Jadilah yang pertama berdiskusi!</p>';
+                return;
+            }
+
+            listEl.innerHTML = data.comments.map((c) => {
+                const dateStr = new Date(c.created_at).toLocaleDateString('id-ID', {
+                    day: 'numeric',
+                    month: 'short',
+                    year: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                });
+                return `
+                    <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700">
+                        <div class="flex items-center justify-between gap-2 mb-1">
+                            <span class="text-xs font-bold text-[#0F2A56] dark:text-white">${escapeHtml(c.full_name || c.username)}</span>
+                            <span class="text-[11px] text-slate-400">${escapeHtml(dateStr)}</span>
+                        </div>
+                        <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">${escapeHtml(c.comment)}</p>
+                    </div>
+                `;
+            }).join('');
+        } catch (err) {
+            listEl.innerHTML = '<p class="text-xs text-slate-400">Gagal memuat diskusi.</p>';
+        }
+    }
+
+    document.getElementById('comment-form').addEventListener('submit', async function (e) {
+        e.preventDefault();
+        if (!activeContentId) return;
+
+        const input = document.getElementById('comment-input');
+        const feedback = document.getElementById('comment-feedback');
+        const submitBtn = document.getElementById('comment-submit-btn');
+        const text = input.value.trim();
+        if (!text) return;
+
+        submitBtn.disabled = true;
+        feedback.textContent = '';
+
+        try {
+            const res = await NexusAuth.fetchWithAuth('/api/v2/comments/', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ content_id: activeContentId, comment: text }),
+            });
+            const data = await res.json();
+            if (!res.ok || data.status === 'ditolak') {
+                feedback.className = 'text-xs font-medium text-red-600';
+                feedback.textContent = data.message || data.detail || 'Gagal mengirim komentar.';
+            } else {
+                input.value = '';
+                feedback.className = 'text-xs font-medium text-emerald-600';
+                feedback.textContent = data.message || 'Komentar ditambahkan.';
+                await loadModuleComments(activeContentId);
+            }
+        } catch (err) {
+            feedback.className = 'text-xs font-medium text-red-600';
+            feedback.textContent = 'Terjadi kesalahan saat mengirim komentar.';
+        } finally {
+            submitBtn.disabled = false;
+        }
+    });
+</script>
+{% endblock %}

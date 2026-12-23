@@ -1,0 +1,9 @@
+services:
+  web:
+    build: .
+    container_name: nexus_server
+    command: python manage.py runserver 0.0.0.0:8000
+    volumes:
+      - ./code:/code
+    ports:
+      - "8008:8000"

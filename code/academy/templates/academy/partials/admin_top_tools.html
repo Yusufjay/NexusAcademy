@@ -1,0 +1,125 @@
+<!-- Right-aligned Search (same pill + blue button) + Help + Language + Notification + Blue Profile Avatar -->
+<div class="flex items-center gap-2 flex-shrink-0">
+    <!-- Search Bar (sama persis bentuknya dengan navbar utama) -->
+    <form onsubmit="handleGlobalSearch(event)" class="hidden sm:flex items-center bg-white dark:bg-slate-900 rounded-full pl-4 pr-1.5 py-1 border border-slate-200 dark:border-slate-700 shadow-sm w-56 lg:w-72">
+        <input
+            id="global-search-input"
+            type="text"
+            placeholder="Cari pembelajaran di NexusAcademy..."
+            data-i18n-placeholder="search_placeholder_global"
+            class="flex-1 min-w-0 bg-transparent text-sm text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none"
+        />
+        <button type="submit" class="w-8 h-8 rounded-full bg-[#0056D2] hover:bg-[#00419E] text-white flex items-center justify-center transition flex-shrink-0" aria-label="Cari">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+            </svg>
+        </button>
+    </form>
+
+    <!-- Help Button -->
+    <button onclick="openHelpModal()" title="Pusat Bantuan" class="p-2 rounded-full text-[#0F2A56] dark:text-slate-200 hover:bg-slate-200/80 dark:hover:bg-white/10 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+        </svg>
+    </button>
+
+    <!-- Language Selector Icon -->
+    <div class="relative">
+        <button onclick="toggleLanguageMenu()" title="Pilih Bahasa" class="p-2 rounded-full text-[#0F2A56] dark:text-slate-200 hover:bg-slate-200/80 dark:hover:bg-white/10 transition flex items-center gap-1">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"></path>
+            </svg>
+        </button>
+        <div id="language-menu" class="hidden absolute right-0 mt-2 w-48 rounded-xl bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 shadow-xl border border-slate-200 dark:border-slate-700 p-1.5 z-50">
+            <div class="px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400" data-i18n="choose_language">Pilih Bahasa</div>
+            <button onclick="setAppLanguage('id')" class="w-full text-left px-3 py-2 rounded-lg text-sm hover:bg-blue-50 dark:hover:bg-slate-800 flex items-center justify-between">
+                <span>Bahasa Indonesia</span>
+                <span id="lang-check-id" class="text-[#0056D2] font-bold">✓</span>
+            </button>
+            <button onclick="setAppLanguage('en')" class="w-full text-left px-3 py-2 rounded-lg text-sm hover:bg-blue-50 dark:hover:bg-slate-800 flex items-center justify-between">
+                <span>English</span>
+                <span id="lang-check-en" class="hidden text-[#0056D2] font-bold">✓</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Notification Bell Icon -->
+    <div class="relative">
+        <button onclick="toggleNotificationMenu()" title="Notifikasi" class="relative p-2 rounded-full text-[#0F2A56] dark:text-slate-200 hover:bg-slate-200/80 dark:hover:bg-white/10 transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path>
+            </svg>
+            <span id="notif-badge" class="hidden absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-red-600 text-white text-[10px] font-bold flex items-center justify-center">0</span>
+        </button>
+
+        <div id="notification-menu" class="hidden absolute right-0 mt-2 w-80 rounded-2xl bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 shadow-xl border border-slate-200 dark:border-slate-700 overflow-hidden z-50">
+            <div class="px-4 py-3 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                <span class="font-display font-bold text-sm text-[#0F2A56] dark:text-white" data-i18n="notif_title">Pembaruan &amp; Notifikasi</span>
+                <span id="notif-count-label" class="text-xs text-[#0056D2] font-semibold"></span>
+            </div>
+            <div id="notification-list" class="max-h-80 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800">
+                <div class="p-4 text-xs text-slate-500" data-i18n="notif_guest">Masuk untuk melihat notifikasi pembelajaran Anda.</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Guest fallback (hidden when logged in) -->
+    <div id="nav-guest-actions" class="hidden items-center gap-2 ml-1"></div>
+
+    <!-- Logged-in Avatar + Dropdown Menu (warna biru #0056D2 sama persis navbar utama) -->
+    <div id="nav-user-actions" class="hidden relative ml-1">
+        <button onclick="toggleProfileDropdown()" id="profile-avatar-btn" class="w-9 h-9 rounded-full bg-[#0056D2] border-2 border-white/60 hover:border-[#0056D2] text-white font-bold text-sm flex items-center justify-center overflow-hidden shadow-sm transition">
+            <span id="nav-user-avatar">U</span>
+            <img id="nav-user-photo" src="" alt="Foto Profil" class="hidden w-full h-full object-cover" />
+        </button>
+
+        <div id="profile-dropdown" class="hidden absolute right-0 mt-3 w-80 rounded-2xl bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 shadow-2xl border border-slate-200 dark:border-slate-700 overflow-hidden z-50">
+            <div class="p-5 text-center border-b border-slate-100 dark:border-slate-800">
+                <div class="w-12 h-12 mx-auto rounded-full bg-[#0F2A56] text-white font-display font-bold text-lg flex items-center justify-center overflow-hidden mb-2">
+                    <span id="dropdown-user-avatar">U</span>
+                    <img id="dropdown-user-photo" src="" alt="Foto Profil" class="hidden w-full h-full object-cover" />
+                </div>
+                <div id="dropdown-greeting" class="font-display font-bold text-base text-slate-900 dark:text-white">Hai, User</div>
+                <span id="nav-user-role" class="inline-block mt-1 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 uppercase">admin</span>
+            </div>
+
+            <div class="p-3 border-b border-slate-100 dark:border-slate-800 space-y-1.5">
+                <a href="/courses-api/" class="flex items-center gap-3 p-2.5 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800 transition">
+                    <div class="w-8 h-8 rounded-full bg-[#0056D2] text-white flex items-center justify-center font-display font-extrabold text-sm flex-shrink-0">N</div>
+                    <div class="min-w-0">
+                        <div class="text-xs font-semibold text-slate-900 dark:text-white truncate" data-i18n="ctx_personal_title">Pembelajaran Individu NexusAcademy</div>
+                        <div class="text-[11px] text-slate-500 dark:text-slate-400" data-i18n="ctx_personal_sub">Akun Personal</div>
+                    </div>
+                </a>
+                <a href="/dashboard/" id="dropdown-org-card" class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-blue-50/80 dark:bg-slate-800/80 border border-blue-100 dark:border-slate-700">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div class="w-8 h-8 rounded-full bg-[#0F2A56] text-sky-300 flex items-center justify-center font-bold text-xs flex-shrink-0">ID</div>
+                        <div class="min-w-0">
+                            <div class="text-xs font-semibold text-slate-900 dark:text-white truncate" data-i18n="nav_admin_dash">Dashboard Admin</div>
+                            <div class="text-[11px] text-slate-500 dark:text-slate-400 truncate">NexusAcademy Admin</div>
+                        </div>
+                    </div>
+                    <span class="text-[#0056D2] font-bold text-sm">✓</span>
+                </a>
+            </div>
+
+            <div class="py-2 text-sm">
+                <a href="/" class="block px-5 py-2.5 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 transition" data-i18n="drop_home">Beranda</a>
+                <a href="/dashboard/" id="dropdown-admin-dash" class="block px-5 py-2.5 hover:bg-slate-50 dark:hover:bg-slate-800 text-amber-600 dark:text-amber-400 font-semibold transition" data-i18n="nav_admin_dash">Dashboard Admin</a>
+                <a href="/analytics/" id="dropdown-admin-analytics" class="block px-5 py-2.5 hover:bg-slate-50 dark:hover:bg-slate-800 text-amber-600 dark:text-amber-400 font-semibold transition" data-i18n="nav_admin_analytics">Analitik ORM</a>
+                <a href="/settings/" class="block px-5 py-2.5 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 transition" data-i18n="drop_settings">Pengaturan</a>
+                <button onclick="toggleProfileDropdown(); toggleNotificationMenu();" class="w-full text-left px-5 py-2.5 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 transition" data-i18n="drop_updates">Pembaruan</button>
+                <button onclick="toggleProfileDropdown(); openHelpModal();" class="w-full text-left px-5 py-2.5 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 transition" data-i18n="drop_help">Pusat Bantuan</button>
+                <button onclick="toggleLanguageQuick()" class="w-full text-left px-5 py-2.5 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 transition flex items-center justify-between">
+                    <span id="dropdown-lang-label">bahasa: Bahasa Indonesia</span>
+                    <span class="text-xs text-[#0056D2] font-semibold" data-i18n="change_btn">Ubah</span>
+                </button>
+                <div class="border-t border-slate-100 dark:border-slate-800 mt-1 pt-1">
+                    <button onclick="NexusAuth.logout()" class="w-full text-left px-5 py-2.5 hover:bg-red-50 dark:hover:bg-red-950/40 text-red-600 dark:text-red-400 font-semibold transition" data-i18n="drop_logout">
+                        Keluar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

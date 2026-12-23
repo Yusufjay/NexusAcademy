@@ -1,0 +1,336 @@
+{% extends "academy/base.html" %}
+
+{% block title %}Admin Dashboard — NexusAcademy{% endblock %}
+
+{% block site_header %}{% endblock %}
+{% block site_footer %}{% endblock %}
+{% block footer_margin %}mt-0{% endblock %}
+
+{% block content %}
+<div class="w-full min-h-screen flex items-stretch bg-[#ECECEC] dark:bg-slate-950">
+    <!-- Left Full-Height Navy Sidebar (menembus sampai bawah sejajar footer) -->
+    <aside class="hidden md:flex w-64 flex-shrink-0 bg-[#0F2A56] text-white border-r border-slate-800">
+        <div class="sticky top-0 h-screen w-full flex flex-col justify-between p-5">
+        <div>
+            <!-- Logo NexusAcademy -->
+            <a href="/" class="flex items-center gap-2.5 px-2 pb-6 mb-5 border-b border-white/10 group">
+                <div class="w-9 h-9 rounded-lg bg-[#0056D2] flex items-center justify-center text-white font-display font-extrabold text-lg shadow-sm group-hover:bg-blue-500 transition">N</div>
+                <span class="font-display font-bold text-xl tracking-tight text-white">
+                    Nexus<span class="text-sky-400">Academy</span>
+                </span>
+            </a>
+
+            <!-- Main Nav -->
+            <nav class="space-y-1.5 text-sm font-medium">
+                <a href="/dashboard/" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl bg-[#0056D2] text-white shadow-sm">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
+                    <span data-i18n="adm_nav_dashboard">Dashboard Admin</span>
+                </a>
+                <a href="/analytics/" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-200 hover:text-white hover:bg-white/10 transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+                    <span data-i18n="adm_nav_analytics">Analitik ORM</span>
+                </a>
+                <a href="/api/v2/docs" target="_blank" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-200 hover:text-white hover:bg-white/10 transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"></path></svg>
+                    <span data-i18n="adm_nav_apidocs">API Docs</span>
+                </a>
+                <a href="/admin/" target="_blank" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-200 hover:text-white hover:bg-white/10 transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+                    <span data-i18n="adm_nav_django">Django Admin</span>
+                </a>
+                <a href="/courses-api/" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-200 hover:text-white hover:bg-white/10 transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                    <span data-i18n="adm_nav_explore">Jelajahi</span>
+                </a>
+            </nav>
+
+            <!-- Dark Feature Card -->
+            <div class="mt-8 rounded-2xl bg-[#1F1F21] text-white p-4 text-center border border-white/10">
+                <div class="font-display font-bold text-sm" data-i18n="adm_pro_title">Django Silk Profiler</div>
+                <p class="text-[11px] text-zinc-400 mt-1 mb-3" data-i18n="adm_pro_sub">Pantau SQL query &amp; optimasi N+1 secara langsung.</p>
+                <a href="/silk/" target="_blank" class="inline-block w-full py-2 rounded-full bg-zinc-700 hover:bg-zinc-600 text-white text-xs font-semibold transition" data-i18n="adm_pro_btn">
+                    Buka Silk
+                </a>
+            </div>
+        </div>
+
+        <!-- Bottom Sidebar Links -->
+        <div class="pt-5 border-t border-white/10 space-y-1 text-sm font-medium">
+            <a href="/settings/" class="flex items-center gap-3 px-3.5 py-2 rounded-xl text-slate-200 hover:text-white hover:bg-white/10 transition">
+                <span>⚙</span>
+                <span data-i18n="adm_nav_settings">Pengaturan</span>
+            </a>
+            <button onclick="openHelpModal()" class="w-full flex items-center gap-3 px-3.5 py-2 rounded-xl text-slate-200 hover:text-white hover:bg-white/10 transition">
+                <span>?</span>
+                <span data-i18n="adm_nav_help">Pusat Bantuan</span>
+            </button>
+            <button onclick="NexusAuth.logout()" class="w-full flex items-center gap-3 px-3.5 py-2 rounded-xl text-red-300 hover:text-white hover:bg-red-500/20 transition">
+                <span>↪</span>
+                <span data-i18n="adm_nav_logout">Keluar</span>
+            </button>
+        </div>
+        </div>
+    </aside>
+
+    <!-- Right Column (Content + Footer) -->
+    <div class="flex-1 min-w-0 flex flex-col">
+    <!-- Main Dashboard Content Area -->
+    <div class="flex-1 min-w-0 p-5 sm:p-8 lg:p-10 space-y-7">
+        <!-- Top Header Row: Title on Left | Search + Icons Flush Right -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+                <h1 class="text-2xl sm:text-3xl font-display font-bold text-[#1F1F21] dark:text-white" data-i18n="adm_title">Dashboard Admin</h1>
+                <p class="text-sm text-slate-500 dark:text-slate-400 mt-1" data-i18n="adm_subtitle">Pantau statistik platform serta kelola program kursus dan modul pembelajaran</p>
+            </div>
+            {% include "academy/partials/admin_top_tools.html" %}
+        </div>
+
+        <!-- Mobile Quick Switch Pills -->
+        <div class="flex md:hidden flex-wrap gap-2">
+            <a href="/analytics/" class="px-3.5 py-1.5 rounded-full bg-white text-[#1F1F21] text-xs font-semibold border border-slate-200" data-i18n="adm_nav_analytics">Analitik ORM</a>
+            <a href="/api/v2/docs" target="_blank" class="px-3.5 py-1.5 rounded-full bg-white text-[#1F1F21] text-xs font-semibold border border-slate-200" data-i18n="adm_nav_apidocs">API Docs</a>
+            <a href="/admin/" target="_blank" class="px-3.5 py-1.5 rounded-full bg-[#0F2A56] text-white text-xs font-semibold" data-i18n="adm_nav_django">Django Admin</a>
+        </div>
+
+        <!-- 4 KPI Stat Cards (Card 1 dark charcoal #1F1F21, Cards 2-4 crisp white — persis foto!) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            <div class="bg-[#1F1F21] text-white rounded-3xl p-6 shadow-sm">
+                <span class="text-xs font-medium text-zinc-400 block" data-i18n="adm_stat_courses">Total Kursus</span>
+                <div id="stat-courses" class="mt-2.5 text-3xl font-display font-extrabold text-white">-</div>
+                <p class="text-xs text-emerald-400 mt-2 font-medium" data-i18n="adm_stat_courses_sub">Program kursus aktif</p>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 p-6 shadow-sm">
+                <span class="text-xs font-medium text-slate-500 dark:text-slate-400 block" data-i18n="adm_stat_students">Total Student</span>
+                <div id="stat-students" class="mt-2.5 text-3xl font-display font-extrabold text-[#1F1F21] dark:text-white">-</div>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-2" data-i18n="adm_stat_students_sub">Akun peserta terdaftar</p>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 p-6 shadow-sm">
+                <span class="text-xs font-medium text-slate-500 dark:text-slate-400 block" data-i18n="adm_stat_enrollments">Enrollment Paid</span>
+                <div id="stat-enrollments" class="mt-2.5 text-3xl font-display font-extrabold text-[#1F1F21] dark:text-white">-</div>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-2" data-i18n="adm_stat_enrollments_sub">Transaksi pembelian sukses</p>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 p-6 shadow-sm">
+                <span class="text-xs font-medium text-slate-500 dark:text-slate-400 block" data-i18n="adm_stat_certs">Sertifikat Terbit</span>
+                <div id="stat-certificates" class="mt-2.5 text-3xl font-display font-extrabold text-[#1F1F21] dark:text-white">-</div>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-2" data-i18n="adm_stat_certs_sub">Lulusan tersertifikasi</p>
+            </div>
+        </div>
+
+        <!-- Quick Forms (Rounded-3xl crisp white cards) -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Form Tambah Course Baru -->
+            <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 p-6 sm:p-7 shadow-sm">
+                <h2 class="text-lg font-display font-bold text-[#1F1F21] dark:text-white mb-1" data-i18n="adm_create_course_title">Tambah Kursus Baru</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mb-5" data-i18n="adm_create_course_sub">Buat program kursus baru langsung ke katalog</p>
+
+                <div id="course-form-alert" class="hidden mb-4 p-3 rounded-xl text-sm font-medium"></div>
+
+                <form id="create-course-form" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1" data-i18n="adm_label_course_name">Nama Kursus</label>
+                        <input id="course-name" type="text" required placeholder="Contoh: Fullstack Django & Next.js" data-i18n-placeholder="adm_ph_course_name" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-[#1F1F21]" />
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1" data-i18n="adm_label_category">Kategori</label>
+                            <input id="course-category" type="text" value="Software Engineering" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-[#1F1F21]" />
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1" data-i18n="adm_label_level">Level</label>
+                            <select id="course-level" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 text-sm bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:border-[#1F1F21]">
+                                <option value="beg">Beginner</option>
+                                <option value="int" selected>Intermediate</option>
+                                <option value="adv">Advanced</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1" data-i18n="adm_label_price">Harga (Rp)</label>
+                            <input id="course-price" type="number" min="0" value="250000" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-[#1F1F21]" />
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1" data-i18n="adm_label_quota">Kuota Maksimal (0 = Tanpa Batas)</label>
+                            <input id="course-max-students" type="number" min="0" value="0" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-[#1F1F21]" />
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1" data-i18n="adm_label_desc">Deskripsi Kurikulum</label>
+                        <textarea id="course-description" rows="3" required placeholder="Jelaskan apa yang akan dipelajari peserta..." data-i18n-placeholder="adm_ph_desc" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-[#1F1F21]"></textarea>
+                    </div>
+
+                    <button type="submit" class="w-full py-2.5 px-4 rounded-full bg-[#1F1F21] hover:bg-zinc-800 text-white text-sm font-semibold shadow-sm transition" data-i18n="adm_btn_save_course">
+                        Simpan Kursus Baru
+                    </button>
+                </form>
+            </div>
+
+            <!-- Form Tambah Modul ke Course -->
+            <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 p-6 sm:p-7 shadow-sm">
+                <h2 class="text-lg font-display font-bold text-[#1F1F21] dark:text-white mb-1" data-i18n="adm_add_mod_title">Tambah Modul ke Kursus</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mb-5" data-i18n="adm_add_mod_sub">Tambahkan materi pembelajaran ke program kursus yang dipilih</p>
+
+                <div id="module-form-alert" class="hidden mb-4 p-3 rounded-xl text-sm font-medium"></div>
+
+                <form id="create-module-form" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1" data-i18n="adm_label_select_course">Pilih Kursus</label>
+                        <select id="module-course-id" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 text-sm bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:border-[#1F1F21]">
+                            <option value="" data-i18n="adm_loading_courses">Memuat daftar kursus...</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1" data-i18n="adm_label_mod_title">Judul Modul</label>
+                        <input id="module-name" type="text" required placeholder="Contoh: Modul 1 - Pengenalan Arsitektur" data-i18n-placeholder="adm_ph_mod_title" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-[#1F1F21]" />
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1" data-i18n="adm_label_video_url">URL Video (Opsional)</label>
+                        <input id="module-video-url" type="text" placeholder="https://www.youtube.com/watch?v=..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-[#1F1F21]" />
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1" data-i18n="adm_label_mod_summary">Ringkasan Materi</label>
+                        <textarea id="module-description" rows="3" required placeholder="Ringkasan materi pembelajaran modul ini..." data-i18n-placeholder="adm_ph_mod_summary" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-[#1F1F21]"></textarea>
+                    </div>
+
+                    <button type="submit" class="w-full py-2.5 px-4 rounded-full bg-zinc-600 hover:bg-[#1F1F21] text-white text-sm font-semibold shadow-sm transition" data-i18n="adm_btn_add_mod">
+                        Tambahkan Modul
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+    {% include "academy/partials/site_footer.html" %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    (async function initAdminDashboard() {
+        const user = await window.nexusAuthReady;
+        if (!user || user.role !== 'admin') {
+            window.location.href = '/courses-api/';
+            return;
+        }
+        await Promise.all([loadAdminStats(), loadCoursesDropdown()]);
+    })();
+
+    async function loadAdminStats() {
+        const res = await NexusAuth.fetchWithAuth('/api/v2/admin/stats/');
+        if (res.status === 401 || res.status === 403) {
+            window.location.href = '/courses-api/';
+            return;
+        }
+        if (res.ok) {
+            const data = await res.json();
+            document.getElementById('stat-courses').textContent = data.total_courses;
+            document.getElementById('stat-students').textContent = data.total_students;
+            document.getElementById('stat-enrollments').textContent = data.total_paid_enrollments;
+            document.getElementById('stat-certificates').textContent = data.total_certificates;
+        }
+    }
+
+    async function loadCoursesDropdown() {
+        const select = document.getElementById('module-course-id');
+        try {
+            const res = await NexusAuth.fetchWithAuth('/api/v2/courses?limit=100&sort=-id');
+            if (!res.ok) return;
+            const data = await res.json();
+            const items = data.items || [];
+            if (items.length === 0) {
+                select.innerHTML = `<option value="">${window.getAppLang() === 'en' ? 'No courses yet' : 'Belum ada kursus'}</option>`;
+                return;
+            }
+            select.innerHTML = items.map((c) => `<option value="${c.id}">#${c.id} — ${escapeHtml(c.name)}</option>`).join('');
+        } catch (e) {}
+    }
+
+    document.getElementById('create-course-form').addEventListener('submit', async function (e) {
+        e.preventDefault();
+        const alertBox = document.getElementById('course-form-alert');
+        alertBox.classList.add('hidden');
+
+        const payload = {
+            name: document.getElementById('course-name').value.trim(),
+            category: document.getElementById('course-category').value.trim(),
+            level: document.getElementById('course-level').value,
+            price: parseInt(document.getElementById('course-price').value, 10) || 0,
+            max_students: parseInt(document.getElementById('course-max-students').value, 10) || 0,
+            description: document.getElementById('course-description').value.trim(),
+        };
+
+        try {
+            const res = await NexusAuth.fetchWithAuth('/api/v2/admin/courses/', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload),
+            });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.detail || 'Error');
+
+            alertBox.className = 'mb-4 p-3 rounded-xl text-sm font-medium bg-emerald-50 border border-emerald-200 text-emerald-800';
+            alertBox.textContent = window.getAppLang() === 'en'
+                ? `Course "${data.name}" created successfully (ID #${data.id}).`
+                : `Kursus "${data.name}" berhasil ditambahkan (ID #${data.id}).`;
+            alertBox.classList.remove('hidden');
+            this.reset();
+            document.getElementById('course-category').value = 'Software Engineering';
+            document.getElementById('course-price').value = '250000';
+            document.getElementById('course-max-students').value = '0';
+            showToast(window.getAppLang() === 'en' ? 'New course created!' : 'Kursus baru berhasil dibuat!', 'success');
+            await Promise.all([loadAdminStats(), loadCoursesDropdown()]);
+        } catch (err) {
+            alertBox.className = 'mb-4 p-3 rounded-xl text-sm font-medium bg-red-50 border border-red-200 text-red-700';
+            alertBox.textContent = err.message;
+            alertBox.classList.remove('hidden');
+        }
+    });
+
+    document.getElementById('create-module-form').addEventListener('submit', async function (e) {
+        e.preventDefault();
+        const alertBox = document.getElementById('module-form-alert');
+        alertBox.classList.add('hidden');
+
+        const courseId = document.getElementById('module-course-id').value;
+        if (!courseId) return;
+
+        const videoVal = document.getElementById('module-video-url').value.trim();
+        const payload = {
+            name: document.getElementById('module-name').value.trim(),
+            description: document.getElementById('module-description').value.trim(),
+            video_url: videoVal || null,
+        };
+
+        try {
+            const res = await NexusAuth.fetchWithAuth(`/api/v2/admin/course/${courseId}/contents/`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload),
+            });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.detail || 'Error');
+
+            alertBox.className = 'mb-4 p-3 rounded-xl text-sm font-medium bg-emerald-50 border border-emerald-200 text-emerald-800';
+            alertBox.textContent = window.getAppLang() === 'en'
+                ? `Module "${data.name}" added to course #${courseId}.`
+                : `Modul "${data.name}" berhasil ditambahkan ke kursus #${courseId}.`;
+            alertBox.classList.remove('hidden');
+            this.reset();
+            showToast(window.getAppLang() === 'en' ? 'Module added!' : 'Modul berhasil ditambahkan!', 'success');
+        } catch (err) {
+            alertBox.className = 'mb-4 p-3 rounded-xl text-sm font-medium bg-red-50 border border-red-200 text-red-700';
+            alertBox.textContent = err.message;
+            alertBox.classList.remove('hidden');
+        }
+    });
+</script>
+{% endblock %}

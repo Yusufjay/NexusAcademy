@@ -1,0 +1,799 @@
+{% extends "academy/base.html" %}
+
+{% block title %}Pembelajaran Saya — NexusAcademy{% endblock %}
+
+{% block navbar_container_class %}w-full max-w-[1600px] mx-auto px-5 sm:px-8 lg:px-12 xl:px-16{% endblock %}
+
+{% block content %}
+<div class="w-full max-w-[1600px] mx-auto px-5 sm:px-8 lg:px-12 xl:px-16 py-8">
+    <!-- Greeting Header + Isometric Illustration -->
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-4">
+        <div class="flex items-center gap-4">
+            <div id="hero-avatar" class="w-16 h-16 rounded-full bg-[#0F2A56] text-white font-display font-bold text-2xl flex items-center justify-center overflow-hidden shadow-sm flex-shrink-0">
+                <span id="hero-avatar-initial">M</span>
+                <img id="hero-avatar-photo" src="" alt="Avatar" class="hidden w-full h-full object-cover" />
+            </div>
+            <div>
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <h1 id="hero-greeting" class="text-2xl sm:text-3xl font-display font-bold text-slate-900 dark:text-white">
+                        Selamat datang!
+                    </h1>
+                    <span id="my-sub-badge" class="hidden px-3 py-1 rounded-full text-xs font-bold"></span>
+                </div>
+                <p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5" data-i18n="ml_sub">
+                    Pantau kursus aktif, target belajar harian, dan sertifikat kelulusan Anda
+                </p>
+            </div>
+        </div>
+
+        <!-- Isometric Learning Path Illustration -->
+        <div class="hidden md:block flex-shrink-0">
+            <svg width="240" height="105" viewBox="0 0 240 105" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <path d="M55 68L130 30L205 68L130 102L55 68Z" fill="#EEF2FF"/>
+                <path d="M85 68L130 45L175 68L130 90L85 68Z" fill="#E0E7FF"/>
+                <path d="M72 78L138 44L154 52L88 86L72 78Z" fill="#C7D2FE"/>
+                <path d="M72 78L88 86V92L72 84V78Z" fill="#818CF8"/>
+                <path d="M138 44V16C138 8 158 8 158 16V54L138 44Z" fill="#F59E0B"/>
+                <path d="M143 44V20C143 14 153 14 153 20V50L143 44Z" fill="#FEF3C7"/>
+                <polygon points="48,54 34,80 62,80" fill="#22C55E"/>
+                <rect x="46" y="80" width="4" height="8" fill="#78350F"/>
+                <polygon points="184,26 170,56 198,56" fill="#16A34A"/>
+                <rect x="182" y="56" width="4" height="8" fill="#78350F"/>
+                <polygon points="205,40 194,64 216,64" fill="#4ADE80"/>
+                <rect x="108" y="52" width="12" height="12" rx="2" fill="#7C3AED"/>
+                <rect x="165" y="64" width="16" height="10" rx="2" fill="#6366F1"/>
+            </svg>
+        </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="border-b border-slate-200 dark:border-slate-800 mb-7 overflow-x-auto">
+        <div class="flex items-center gap-7 whitespace-nowrap text-sm">
+            <button onclick="switchLearningTab('IN_PROGRESS')" id="ltab-IN_PROGRESS" class="ltab-btn py-3.5 border-b-2 border-[#0F2A56] dark:border-sky-400 text-[#0F2A56] dark:text-white font-semibold transition" data-i18n="ml_tab_inprog">
+                Sedang Berlangsung
+            </button>
+            <button onclick="switchLearningTab('COMPLETED')" id="ltab-COMPLETED" class="ltab-btn py-3.5 border-b-2 border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white font-medium transition" data-i18n="ml_tab_done">
+                Selesai
+            </button>
+            <button onclick="switchLearningTab('SAVED')" id="ltab-SAVED" class="ltab-btn py-3.5 border-b-2 border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white font-medium transition" data-i18n="ml_tab_saved">
+                Tersimpan
+            </button>
+            <button onclick="switchLearningTab('CERTIFICATES')" id="ltab-CERTIFICATES" class="ltab-btn py-3.5 border-b-2 border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white font-medium transition" data-i18n="ml_tab_certs">
+                Sertifikat &amp; Lencana
+            </button>
+        </div>
+    </div>
+
+    <div id="learning-error" class="hidden mb-6 p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm"></div>
+
+    <!-- Main Layout -->
+    <div id="learning-layout-grid" class="grid grid-cols-1 lg:grid-cols-12 gap-8 xl:gap-10 items-start">
+        <!-- Left Main Column -->
+        <div id="learning-main-col" class="lg:col-span-8 xl:col-span-9 space-y-6">
+            <div id="learning-content" class="space-y-6">
+                <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 animate-pulse space-y-4">
+                    <div class="h-5 bg-slate-200 dark:bg-slate-800 rounded w-1/2"></div>
+                    <div class="h-20 bg-slate-100 dark:bg-slate-800 rounded w-full"></div>
+                </div>
+            </div>
+
+            <!-- Pagination Bar -->
+            <div id="learning-pagination" class="hidden pt-4 flex flex-col sm:flex-row items-center justify-center gap-4 text-sm text-slate-600 dark:text-slate-400">
+                <div class="flex items-center gap-2">
+                    <span data-i18n="ml_per_page">Hasil per halaman:</span>
+                    <select id="learning-per-page" onchange="changeLearningPerPage()" class="px-2.5 py-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-white font-semibold focus:outline-none">
+                        <option value="2">2</option>
+                        <option value="4" selected>4</option>
+                        <option value="8">8</option>
+                    </select>
+                </div>
+                <div id="learning-page-buttons" class="flex items-center gap-1.5"></div>
+            </div>
+        </div>
+
+        <!-- Right Sidebar: Calendar + 4 Weeks Stats + Recent Certificates -->
+        <aside id="learning-sidebar-col" class="lg:col-span-4 xl:col-span-3 space-y-6">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 id="cal-month-title" class="font-display font-bold text-sm text-slate-900 dark:text-white">Desember 2026</h2>
+                    <div class="flex items-center gap-1">
+                        <button onclick="shiftCalendarMonth(-1)" class="w-7 h-7 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center text-slate-600 dark:text-slate-300 transition">‹</button>
+                        <button onclick="shiftCalendarMonth(1)" class="w-7 h-7 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center text-slate-600 dark:text-slate-300 transition">›</button>
+                    </div>
+                </div>
+
+                <div id="cal-weekdays" class="grid grid-cols-7 gap-1 text-center text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-2">
+                    <span>Sn</span><span>Sl</span><span>Rb</span><span>Km</span><span>Jm</span><span>Sb</span><span>Mg</span>
+                </div>
+
+                <div id="cal-days-grid" class="grid grid-cols-7 gap-1 text-center text-xs"></div>
+
+                <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center gap-4 text-[11px] text-slate-500 dark:text-slate-400">
+                    <span class="inline-flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-indigo-600"></span>
+                        <span data-i18n="ml_leg_1">1+ target harian selesai</span>
+                    </span>
+                    <span class="inline-flex items-center gap-1.5">
+                        <span class="w-3 h-0.5 bg-indigo-600"></span>
+                        <span data-i18n="ml_leg_2">Semua sasaran harian selesai</span>
+                    </span>
+                </div>
+
+                <div class="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800">
+                    <div class="text-xs font-semibold text-slate-600 dark:text-slate-400 mb-3" data-i18n="ml_4w_title">4 minggu terakhir</div>
+                    <div class="grid grid-cols-3 gap-2">
+                        <div>
+                            <div id="stat-4w-goals" class="text-lg font-display font-extrabold text-slate-900 dark:text-white">0</div>
+                            <div class="text-[11px] text-slate-500 dark:text-slate-400 leading-tight" data-i18n="ml_4w_goals">Sasaran harian selesai</div>
+                        </div>
+                        <div>
+                            <div id="stat-4w-items" class="text-lg font-display font-extrabold text-slate-900 dark:text-white">0</div>
+                            <div class="text-[11px] text-slate-500 dark:text-slate-400 leading-tight" data-i18n="ml_4w_items">Item selesai</div>
+                        </div>
+                        <div>
+                            <div id="stat-4w-minutes" class="text-lg font-display font-extrabold text-slate-900 dark:text-white">0</div>
+                            <div class="text-[11px] text-slate-500 dark:text-slate-400 leading-tight" data-i18n="ml_4w_mins">Menit belajar</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sertifikat dan Lencana Terbaru -->
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5">
+                <h3 class="font-display font-bold text-sm text-slate-900 dark:text-white mb-4" data-i18n="ml_recent_certs">Sertifikat dan Lencana Terbaru</h3>
+                <div id="recent-certs-list" class="space-y-4">
+                    <p class="text-xs text-slate-500 dark:text-slate-400">...</p>
+                </div>
+            </div>
+        </aside>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    let learningData = null;
+    let activeTab = 'IN_PROGRESS';
+    let currentLearningPage = 1;
+    let perPage = 4;
+
+    const nowDate = new Date();
+    let calYear = nowDate.getFullYear();
+    let calMonth = nowDate.getMonth();
+
+    const MONTH_NAMES = {
+        id: ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'],
+        en: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+    };
+
+    function getTimeGreeting() {
+        const h = new Date().getHours();
+        const lang = window.getAppLang();
+        if (lang === 'en') {
+            if (h < 12) return 'Good morning';
+            if (h < 18) return 'Good afternoon';
+            return 'Good evening';
+        }
+        if (h < 11) return 'Selamat pagi';
+        if (h < 15) return 'Selamat siang';
+        if (h < 19) return 'Selamat sore';
+        return 'Selamat malam';
+    }
+
+    function updateGreeting() {
+        const user = NexusAuth.currentUser;
+        if (!user) return;
+        const displayName = user.first_name || user.username;
+        document.getElementById('hero-greeting').textContent = `${getTimeGreeting()}., ${displayName}`;
+    }
+
+    (async function initMyLearning() {
+        const user = await window.nexusAuthReady;
+        if (!user) {
+            window.location.href = '/login/?next=/my-courses/';
+            return;
+        }
+
+        const displayName = user.first_name || user.username;
+        updateGreeting();
+        document.getElementById('hero-avatar-initial').textContent = displayName.slice(0, 1).toUpperCase();
+        if (user.avatar_data) {
+            const img = document.getElementById('hero-avatar-photo');
+            img.src = user.avatar_data;
+            img.classList.remove('hidden');
+            document.getElementById('hero-avatar-initial').classList.add('hidden');
+        }
+
+        const params = new URLSearchParams(window.location.search);
+        const tabParam = params.get('tab');
+        if (tabParam && ['IN_PROGRESS', 'COMPLETED', 'SAVED', 'CERTIFICATES'].includes(tabParam)) {
+            activeTab = tabParam;
+        }
+
+        await fetchLearningData();
+    })();
+
+    window.addEventListener('nexus:langchange', () => {
+        updateGreeting();
+        renderCalendar();
+        if (learningData) {
+            renderRecentCertificates();
+            renderActiveTab();
+        }
+    });
+
+    async function fetchLearningData() {
+        const errorBox = document.getElementById('learning-error');
+        try {
+            const res = await NexusAuth.fetchWithAuth('/api/v2/my-learning/');
+            if (res.status === 401) {
+                NexusAuth.clearAuth();
+                window.location.href = '/login/?next=/my-courses/';
+                return;
+            }
+            if (!res.ok) throw new Error('Failed to load learning data.');
+            learningData = await res.json();
+
+            const sub = learningData.subscription || {};
+            const subBadge = document.getElementById('my-sub-badge');
+            if (sub.active) {
+                const endStr = new Date(sub.end_date).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+                subBadge.textContent = `Paket ${sub.tier_display} (${sub.duration_display}) • s/d ${endStr}`;
+                subBadge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200';
+                subBadge.classList.remove('hidden');
+            } else if (sub.expired) {
+                subBadge.innerHTML = 'Langganan Berakhir • <a href="/pricing/" class="underline">Perpanjang Paket</a>';
+                subBadge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-red-100 text-red-700 border border-red-200';
+                subBadge.classList.remove('hidden');
+            } else {
+                subBadge.innerHTML = 'Belum Berlangganan • <a href="/pricing/" class="underline">Pilih Paket</a>';
+                subBadge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-200';
+                subBadge.classList.remove('hidden');
+            }
+
+            const cal = learningData.calendar || {};
+            document.getElementById('stat-4w-goals').textContent = cal.daily_goals_done || 0;
+            document.getElementById('stat-4w-items').textContent = cal.items_completed || 0;
+            document.getElementById('stat-4w-minutes').textContent = cal.study_minutes || 0;
+
+            renderCalendar();
+            renderRecentCertificates();
+            switchLearningTab(activeTab);
+        } catch (err) {
+            errorBox.textContent = err.message;
+            errorBox.classList.remove('hidden');
+            document.getElementById('learning-content').innerHTML = '';
+        }
+    }
+
+    function switchLearningTab(tab) {
+        activeTab = tab;
+        currentLearningPage = 1;
+        document.querySelectorAll('.ltab-btn').forEach((btn) => {
+            btn.className = 'ltab-btn py-3.5 border-b-2 border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white font-medium transition';
+        });
+        const activeBtn = document.getElementById(`ltab-${tab}`);
+        if (activeBtn) {
+            activeBtn.className = 'ltab-btn py-3.5 border-b-2 border-[#0F2A56] dark:border-sky-400 text-[#0F2A56] dark:text-white font-semibold transition';
+        }
+
+        // Pada tab Sertifikat & Lencana, buat layout full-width seperti Foto 1 (grid 4 kartu!)
+        const mainCol = document.getElementById('learning-main-col');
+        const sideCol = document.getElementById('learning-sidebar-col');
+        if (tab === 'CERTIFICATES') {
+            mainCol.className = 'lg:col-span-12 space-y-8';
+            sideCol.classList.add('hidden');
+        } else {
+            mainCol.className = 'lg:col-span-8 xl:col-span-9 space-y-6';
+            sideCol.classList.remove('hidden');
+        }
+
+        renderActiveTab();
+    }
+
+    function changeLearningPerPage() {
+        perPage = parseInt(document.getElementById('learning-per-page').value, 10) || 4;
+        currentLearningPage = 1;
+        renderActiveTab();
+    }
+
+    function goToLearningPage(page) {
+        currentLearningPage = page;
+        renderActiveTab();
+    }
+
+    function renderActiveTab() {
+        if (!learningData) return;
+        const container = document.getElementById('learning-content');
+        const pagWrap = document.getElementById('learning-pagination');
+
+        if (activeTab === 'CERTIFICATES') {
+            pagWrap.classList.add('hidden');
+            container.innerHTML = renderCertificatesTabView();
+            return;
+        }
+
+        let items = [];
+        if (activeTab === 'IN_PROGRESS') {
+            items = learningData.enrollments.filter((e) => !e.is_completed);
+            if (items.length === 0 && learningData.enrollments.length > 0) {
+                items = learningData.enrollments;
+            }
+        } else if (activeTab === 'COMPLETED') {
+            items = learningData.enrollments.filter((e) => e.is_completed);
+        } else if (activeTab === 'SAVED') {
+            items = learningData.saved_courses || [];
+        }
+
+        if (items.length === 0) {
+            pagWrap.classList.add('hidden');
+            container.innerHTML = renderEmptyState(activeTab);
+            return;
+        }
+
+        const totalPages = Math.ceil(items.length / perPage);
+        if (currentLearningPage > totalPages) currentLearningPage = totalPages;
+        const start = (currentLearningPage - 1) * perPage;
+        const pageItems = items.slice(start, start + perPage);
+
+        if (activeTab === 'IN_PROGRESS') {
+            container.innerHTML = pageItems.map(renderInProgressCourseCard).join('');
+        } else if (activeTab === 'COMPLETED') {
+            container.innerHTML = pageItems.map(renderCompletedCourseCard).join('');
+        } else if (activeTab === 'SAVED') {
+            container.innerHTML = pageItems.map(renderSavedCourseCard).join('');
+        }
+
+        renderLearningPagination(items.length, totalPages);
+    }
+
+    function renderEmptyState(tab) {
+        const lang = window.getAppLang();
+        const msgs = lang === 'en' ? {
+            IN_PROGRESS: ['No Active Courses Yet', 'Explore the course catalog to start learning and tracking module progress.'],
+            COMPLETED: ['No Completed Courses Yet', 'Complete 100% of modules in a course to view your achievements and certificates.'],
+            SAVED: ['No Saved Courses Yet', 'Click the bookmark icon on any course in the catalog to save it for later.'],
+        } : {
+            IN_PROGRESS: ['Belum Ada Kursus Aktif', 'Jelajahi katalog kursus untuk mulai belajar dan melacak progress modul Anda.'],
+            COMPLETED: ['Belum Ada Kursus Selesai', 'Selesaikan 100% modul pada kursus Anda untuk melihat riwayat kelulusan dan sertifikat.'],
+            SAVED: ['Belum Ada Kursus Tersimpan', 'Klik ikon bookmark pada katalog kursus untuk menyimpan kursus yang ingin Anda pelajari nanti.'],
+        };
+        const [title, desc] = msgs[tab] || msgs.IN_PROGRESS;
+        return `
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-10 text-center">
+                <h3 class="font-display font-bold text-lg text-[#0F2A56] dark:text-white">${title}</h3>
+                <p class="text-sm text-slate-500 dark:text-slate-400 mt-1.5 mb-5 max-w-md mx-auto">${desc}</p>
+                <a href="/courses-api/" class="inline-flex px-5 py-2.5 rounded-xl bg-[#0056D2] hover:bg-[#00419E] text-white text-sm font-semibold transition">
+                    ${escapeHtml(t('cat_cta_explore'))}
+                </a>
+            </div>
+        `;
+    }
+
+    function openCourseWithLoader(url) {
+        showNexusLoader('Membuka ruang belajar...');
+        setTimeout(() => {
+            window.location.href = url;
+        }, 700);
+    }
+
+    function openLinkedInShare(courseName, certCode) {
+        const base = window.location.origin;
+        const certUrl = certCode ? `${base}/certificate/${encodeURIComponent(certCode)}/` : `${base}/courses-api/`;
+        const url = `https://www.linkedin.com/profile/add?startTask=CERTIFICATION_NAME&name=${encodeURIComponent(courseName)}&organizationName=NexusAcademy&certUrl=${encodeURIComponent(certUrl)}&certId=${encodeURIComponent(certCode || '')}`;
+        window.open(url, '_blank', 'noopener');
+    }
+
+    // Miniatur Thumbnail Sertifikat Kursus (sesuai Foto 3)
+    function renderMiniCourseCertThumb(cert) {
+        return `
+            <div class="bg-white text-slate-900 border border-slate-200 rounded-lg p-3 h-40 relative overflow-hidden shadow-inner flex flex-col justify-between">
+                <div class="pr-12">
+                    <div class="flex items-center gap-1.5 mb-2">
+                        <span class="w-4 h-4 rounded bg-[#0056D2] text-white font-display font-extrabold text-[9px] flex items-center justify-center">N</span>
+                        <span class="text-[9px] font-bold text-[#0F2A56]">NexusAcademy</span>
+                    </div>
+                    <div class="text-[8px] font-bold uppercase tracking-tight text-slate-900 truncate">${escapeHtml(cert.student_name)}</div>
+                    <div class="text-[7px] text-slate-500 mt-0.5">has successfully completed</div>
+                    <div class="text-[10px] font-display font-bold text-[#0F2A56] leading-tight mt-1 line-clamp-2">${escapeHtml(cert.course_title)}</div>
+                </div>
+                <div class="text-[7px] text-slate-400 pr-12 truncate">${escapeHtml(cert.teacher_name || 'NexusAcademy Mentor')}</div>
+                <!-- Right ribbon -->
+                <div class="absolute top-0 right-2.5 bottom-3 w-11 bg-[#EAEEF3] border-x border-slate-200 flex flex-col items-center pt-2 px-1 text-center">
+                    <span class="text-[5.5px] font-bold tracking-wider text-slate-700 leading-tight">COURSE<br/>CERTIFICATE</span>
+                    <div class="mt-2 w-8 h-8 rounded-full border border-dashed border-slate-600 flex items-center justify-center text-[5px] font-extrabold text-[#0F2A56]">NEXUS</div>
+                </div>
+            </div>
+        `;
+    }
+
+    // Miniatur Thumbnail Sertifikat Spesialisasi (sesuai Foto 4)
+    function renderMiniSpecCertThumb(spec) {
+        const count = (spec.completed_courses || []).length;
+        const coursesHtml = (spec.completed_courses || []).slice(0, 4).map((name) => `<div class="truncate">• ${escapeHtml(name)}</div>`).join('');
+        return `
+            <div class="bg-white text-slate-900 border border-slate-200 rounded-lg p-3 h-40 relative overflow-hidden shadow-inner">
+                <!-- Left slate ribbon -->
+                <div class="absolute top-0 left-2.5 bottom-0 w-14 flex flex-col">
+                    <div class="bg-[#4B5E6B] text-white pt-2 pb-1.5 px-1 flex flex-col items-center">
+                        <div class="w-8 h-8 rounded-full bg-white text-[#0F2A56] border border-slate-300 flex items-center justify-center text-[5px] font-extrabold">NEXUS</div>
+                    </div>
+                    <div class="bg-[#1F2E3B] text-white text-[6.5px] font-bold text-center py-0.5">${count} Courses</div>
+                    <div class="mt-1.5 text-[5.5px] text-slate-600 space-y-0.5 leading-tight overflow-hidden">
+                        ${coursesHtml}
+                    </div>
+                </div>
+                <!-- Main right body -->
+                <div class="pl-16 ml-1 flex flex-col justify-between h-full">
+                    <div>
+                        <div class="w-7 h-7 rounded-md bg-[#0056D2] text-white font-display font-extrabold text-xs flex items-center justify-center mb-1.5">N</div>
+                        <div class="text-[7.5px] font-bold text-slate-900 uppercase truncate">${escapeHtml(spec.student_name)}</div>
+                        <div class="text-[6.5px] text-slate-500">has successfully completed</div>
+                        <div class="text-[10.5px] font-display font-extrabold text-[#0F2A56] leading-tight mt-0.5 line-clamp-2">${escapeHtml(spec.title)}</div>
+                    </div>
+                    <div class="text-[6px] text-slate-400">Professional Specialization • NexusAcademy</div>
+                </div>
+            </div>
+        `;
+    }
+
+    function renderCertificatesTabView() {
+        const specs = learningData.specialization_certificates || [];
+        const certs = learningData.certificates || [];
+        const lang = window.getAppLang();
+        const completedPrefix = lang === 'en' ? 'Completed' : 'Selesai';
+
+        const formatMonthYear = (iso) => new Date(iso).toLocaleDateString(lang === 'en' ? 'en-US' : 'id-ID', {
+            month: 'long',
+            year: 'numeric',
+        });
+
+        const specSection = specs.length > 0
+            ? `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                ${specs.map((sc) => `
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-4 flex flex-col justify-between hover:shadow-md transition">
+                        <div>
+                            ${renderMiniSpecCertThumb(sc)}
+                            <h3 class="mt-3 font-display font-bold text-sm text-slate-900 dark:text-white line-clamp-2">${escapeHtml(sc.title)}</h3>
+                            <div class="mt-2 flex flex-wrap items-center gap-3 text-xs font-semibold">
+                                <button onclick="openLinkedInShare('${escapeHtml(sc.title)}', '${escapeHtml(sc.certificate_code)}')" class="text-[#0056D2] dark:text-sky-400 hover:underline">${escapeHtml(t('ml_add_linkedin'))}</button>
+                                <a href="/certificate/${encodeURIComponent(sc.certificate_code)}/" class="text-[#0056D2] dark:text-sky-400 hover:underline">${escapeHtml(t('ml_view_cert'))}</a>
+                            </div>
+                        </div>
+                        <div class="mt-3 pt-2 border-t border-slate-100 dark:border-slate-800 text-[11px] text-slate-500 dark:text-slate-400">
+                            <div>NexusAcademy • ${escapeHtml(sc.category)}</div>
+                            <div>${completedPrefix} ${escapeHtml(formatMonthYear(sc.issued_at))}</div>
+                        </div>
+                    </div>
+                `).join('')}
+            </div>`
+            : `<div class="bg-white dark:bg-slate-900 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 p-6 text-sm text-slate-600 dark:text-slate-400">
+                ${lang === 'en'
+                    ? 'Complete all courses in a multi-course specialization track (e.g., Backend Engineering) or complete all courses in NexusAcademy to unlock your Specialization Certificate.'
+                    : 'Selesaikan semua kursus dalam satu jalur spesialisasi (misalnya Backend Engineering) atau selesaikan seluruh kursus NexusAcademy untuk memperoleh Sertifikat Spesialisasi.'}
+            </div>`;
+
+        const courseSection = certs.length > 0
+            ? `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                ${certs.map((c) => `
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-4 flex flex-col justify-between hover:shadow-md transition">
+                        <div>
+                            ${renderMiniCourseCertThumb(c)}
+                            <h3 class="mt-3 font-display font-bold text-sm text-slate-900 dark:text-white line-clamp-2">${escapeHtml(c.course_title)}</h3>
+                            <div class="mt-2 flex flex-wrap items-center gap-3 text-xs font-semibold">
+                                <button onclick="openLinkedInShare('${escapeHtml(c.course_title)}', '${escapeHtml(c.certificate_code)}')" class="text-[#0056D2] dark:text-sky-400 hover:underline">${escapeHtml(t('ml_add_linkedin'))}</button>
+                                <a href="/certificate/${encodeURIComponent(c.certificate_code)}/" class="text-[#0056D2] dark:text-sky-400 hover:underline">${escapeHtml(t('ml_view_cert'))}</a>
+                            </div>
+                        </div>
+                        <div class="mt-3 pt-2 border-t border-slate-100 dark:border-slate-800 text-[11px] text-slate-500 dark:text-slate-400">
+                            <div>NexusAcademy • ${escapeHtml(c.category)}</div>
+                            <div>${completedPrefix} ${escapeHtml(formatMonthYear(c.issued_at))}</div>
+                        </div>
+                    </div>
+                `).join('')}
+            </div>`
+            : `<div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-8 text-center text-sm text-slate-500 dark:text-slate-400">
+                ${lang === 'en' ? 'No course certificates earned yet.' : 'Belum ada sertifikat kursus yang diperoleh.'}
+            </div>`;
+
+        return `
+            <div class="space-y-8">
+                <div>
+                    <h2 class="text-sm font-display font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-4">${escapeHtml(t('ml_spec_heading'))}</h2>
+                    ${specSection}
+                </div>
+                <div>
+                    <h2 class="text-sm font-display font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-4">${escapeHtml(t('ml_course_heading'))}</h2>
+                    ${courseSection}
+                </div>
+            </div>
+        `;
+    }
+
+    function renderInProgressCourseCard(course) {
+        const nextMod = course.next_module || (course.modules && course.modules[0]);
+        const modsHtml = (course.modules || []).map((mod, idx) => {
+            const modNum = idx + 1;
+            const total = course.total_modules;
+            const isNext = nextMod && nextMod.id === mod.id && !mod.is_completed;
+            const modLabel = t('ml_module_of', { i: modNum, total });
+
+            if (mod.is_completed) {
+                return `
+                    <div class="py-4 border-t border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="flex items-start gap-3">
+                            <span class="mt-0.5 w-6 h-6 rounded-full bg-emerald-600 text-white flex items-center justify-center flex-shrink-0 text-xs font-bold">✓</span>
+                            <div>
+                                <div class="font-semibold text-sm text-slate-900 dark:text-white">${escapeHtml(mod.name)}</div>
+                                <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${escapeHtml(modLabel)} • ${escapeHtml(t('ml_completed'))}</div>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-3 sm:ml-auto">
+                            ${course.certificate_code ? `
+                                <button onclick="openLinkedInShare('${escapeHtml(course.course_name)}', '${escapeHtml(course.certificate_code)}')" class="px-3.5 py-1.5 rounded-lg bg-[#0056D2] hover:bg-[#00419E] text-white text-xs font-semibold transition">
+                                    ${escapeHtml(t('ml_add_linkedin'))}
+                                </button>
+                                <a href="/certificate/${encodeURIComponent(course.certificate_code)}/" class="text-xs font-semibold text-[#0056D2] hover:underline">${escapeHtml(t('ml_view_cert'))}</a>
+                            ` : `
+                                <a href="/learn/${course.course_id}/" class="text-xs font-semibold text-[#0056D2] hover:underline">${escapeHtml(t('ml_resume'))}</a>
+                            `}
+                        </div>
+                    </div>
+                `;
+            }
+
+            if (isNext) {
+                return `
+                    <div class="py-4 border-t border-slate-100 dark:border-slate-800 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                        <div class="flex-1 min-w-0">
+                            <div class="font-semibold text-sm text-slate-900 dark:text-white">${escapeHtml(mod.name)}</div>
+                            <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                                ${escapeHtml(modLabel)} • ${escapeHtml(t('ml_pct_done', { pct: course.progress_percent, date: course.estimated_completion }))}
+                            </div>
+                            <div class="mt-2.5 w-full max-w-md h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                                <div class="h-full bg-indigo-600 rounded-full" style="width: ${course.progress_percent}%"></div>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between gap-4 p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/60 lg:w-80">
+                            <div class="min-w-0">
+                                <div class="text-xs font-semibold text-slate-900 dark:text-white truncate">${escapeHtml(mod.name)}</div>
+                                <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">${escapeHtml(mod.description || '')}</div>
+                            </div>
+                            <a href="javascript:void(0)" onclick="openCourseWithLoader('/learn/${course.course_id}/')" class="px-4 py-2 rounded-lg bg-[#0056D2] hover:bg-[#00419E] text-white text-xs font-semibold whitespace-nowrap transition">
+                                ${escapeHtml(t('ml_resume'))}
+                            </a>
+                        </div>
+                    </div>
+                `;
+            }
+
+            return `
+                <div class="py-3.5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3">
+                    <div>
+                        <div class="font-semibold text-sm text-slate-800 dark:text-slate-200">${escapeHtml(mod.name)}</div>
+                        <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${escapeHtml(modLabel)} • ${escapeHtml(t('ml_not_started'))}</div>
+                    </div>
+                    <a href="/learn/${course.course_id}/" class="text-xs font-semibold text-slate-400 hover:text-[#0056D2] px-2 py-1">•••</a>
+                </div>
+            `;
+        }).join('');
+
+        return `
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 sm:p-6">
+                <div class="flex items-start justify-between gap-4 mb-3">
+                    <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-lg border border-slate-200 dark:border-slate-700 bg-blue-50 dark:bg-slate-800 text-[#0056D2] flex items-center justify-center font-display font-bold text-sm flex-shrink-0">N</div>
+                        <div>
+                            <h2 class="font-display font-bold text-base text-slate-900 dark:text-white">${escapeHtml(course.course_name)}</h2>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">
+                                ${escapeHtml(course.category)} • ${escapeHtml(t('ml_offered_by'))} (${escapeHtml(course.teacher_name)})
+                            </p>
+                        </div>
+                    </div>
+                    ${learningData?.has_expired_subscription && !course.is_completed
+                        ? `<a href="/pricing/" class="px-3 py-1.5 rounded-lg bg-red-100 text-red-700 text-xs font-bold whitespace-nowrap">Langganan Berakhir • Perpanjang</a>`
+                        : `<a href="javascript:void(0)" onclick="openCourseWithLoader('/learn/${course.course_id}/')" class="text-xs font-semibold text-[#0056D2] hover:underline whitespace-nowrap">${escapeHtml(t('ml_open_class'))}</a>`
+                    }
+                </div>
+                <div>${modsHtml}</div>
+            </div>
+        `;
+    }
+
+    function renderCompletedCourseCard(course) {
+        const lang = window.getAppLang();
+        const bannerMsg = lang === 'en'
+            ? `Congratulations, you have earned your ${course.course_name} Certificate!`
+            : `Selamat, Anda telah mendapatkan Sertifikat ${course.course_name} Anda!`;
+
+        const modsHtml = (course.modules || []).map((mod, idx) => `
+            <div class="py-3.5 border-t border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <span class="w-6 h-6 rounded-full bg-emerald-600 text-white flex items-center justify-center flex-shrink-0 text-xs font-bold">✓</span>
+                    <div>
+                        <div class="font-semibold text-sm text-slate-900 dark:text-white">${escapeHtml(mod.name)}</div>
+                        <div class="text-xs text-slate-500 dark:text-slate-400">${escapeHtml(t('ml_module_of', { i: idx + 1, total: course.total_modules }))} • ${escapeHtml(t('ml_completed'))}</div>
+                    </div>
+                </div>
+                <div class="flex items-center gap-3">
+                    <button onclick="openLinkedInShare('${escapeHtml(course.course_name)}', '${escapeHtml(course.certificate_code || '')}')" class="px-3.5 py-1.5 rounded-lg bg-[#0056D2] hover:bg-[#00419E] text-white text-xs font-semibold transition">
+                        ${escapeHtml(t('ml_add_linkedin'))}
+                    </button>
+                    ${course.certificate_code ? `<a href="/certificate/${encodeURIComponent(course.certificate_code)}/" class="text-xs font-semibold text-[#0056D2] hover:underline">${escapeHtml(t('ml_view_cert'))}</a>` : ''}
+                </div>
+            </div>
+        `).join('');
+
+        return `
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 sm:p-6">
+                <div class="mb-4">
+                    <h2 class="font-display font-bold text-base text-slate-900 dark:text-white">${escapeHtml(course.course_name)}</h2>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">${escapeHtml(t('ml_offered_by'))} • ${escapeHtml(course.category)}</p>
+                </div>
+
+                <div class="rounded-2xl bg-gradient-to-r from-[#EEF4FF] to-[#F5F8FF] dark:from-slate-800 dark:to-slate-800/70 border border-blue-100 dark:border-slate-700 p-5 mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+                    <div>
+                        <div class="w-8 h-8 rounded-lg bg-[#0056D2] text-white flex items-center justify-center font-display font-extrabold text-sm mb-3">N</div>
+                        <h3 class="font-display font-bold text-base text-[#0F2A56] dark:text-white">${escapeHtml(bannerMsg)}</h3>
+                        <div class="mt-4 flex flex-wrap items-center gap-2.5">
+                            <button onclick="openLinkedInShare('${escapeHtml(course.course_name)}', '${escapeHtml(course.certificate_code || '')}')" class="px-4 py-2 rounded-lg bg-[#0056D2] hover:bg-[#00419E] text-white text-xs font-semibold transition">
+                                ${escapeHtml(t('ml_add_linkedin'))}
+                            </button>
+                            ${course.certificate_code ? `
+                                <a href="/certificate/${encodeURIComponent(course.certificate_code)}/" class="px-4 py-2 rounded-lg bg-white dark:bg-slate-900 border border-[#0056D2] text-[#0056D2] dark:text-sky-300 text-xs font-semibold hover:bg-blue-50 transition">
+                                    ${escapeHtml(t('ml_view_cert'))}
+                                </a>
+                            ` : ''}
+                        </div>
+                    </div>
+                    <div class="w-full sm:w-52 flex-shrink-0">
+                        ${renderMiniCourseCertThumb({
+                            student_name: NexusAuth.currentUser?.full_name || NexusAuth.currentUser?.username || 'Student',
+                            course_title: course.course_name,
+                            teacher_name: course.teacher_name,
+                        })}
+                    </div>
+                </div>
+
+                <div>${modsHtml}</div>
+            </div>
+        `;
+    }
+
+    function renderSavedCourseCard(item) {
+        const lang = window.getAppLang();
+        return `
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <span class="inline-block px-2.5 py-0.5 rounded-md bg-blue-50 dark:bg-blue-900/40 text-[#0056D2] dark:text-sky-300 text-xs font-semibold mb-1.5">
+                        ${escapeHtml(item.category)} • ${escapeHtml(item.level)}
+                    </span>
+                    <h3 class="font-display font-bold text-base text-[#0F2A56] dark:text-white">${escapeHtml(item.course_name)}</h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 line-clamp-2">${escapeHtml(item.description)}</p>
+                    <div class="text-sm font-bold text-[#0056D2] mt-2">${formatRupiah(item.price)}</div>
+                </div>
+                <div class="flex sm:flex-col items-center sm:items-end gap-2.5 flex-shrink-0">
+                    ${item.is_enrolled
+                        ? `<a href="/learn/${item.course_id}/" class="px-4 py-2 rounded-xl bg-[#0056D2] text-white text-xs font-semibold">${escapeHtml(t('ml_resume'))}</a>`
+                        : `<button onclick="quickCheckoutSaved(${item.course_id})" class="px-4 py-2 rounded-xl bg-[#0056D2] hover:bg-[#00419E] text-white text-xs font-semibold transition">${lang === 'en' ? 'Enroll Now' : 'Beli Kursus'}</button>`
+                    }
+                    <button onclick="removeSavedCourse(${item.course_id})" class="text-xs font-semibold text-red-600 hover:underline">
+                        ${lang === 'en' ? 'Remove from Saved' : 'Hapus dari Tersimpan'}
+                    </button>
+                </div>
+            </div>
+        `;
+    }
+
+    function renderLearningPagination(totalItems, totalPages) {
+        const wrap = document.getElementById('learning-pagination');
+        const btnWrap = document.getElementById('learning-page-buttons');
+        wrap.classList.remove('hidden');
+        btnWrap.innerHTML = '';
+
+        const makeBtn = (label, page, disabled = false, active = false) => {
+            const btn = document.createElement('button');
+            btn.textContent = label;
+            btn.disabled = disabled;
+            btn.className = active
+                ? 'w-8 h-8 rounded-lg font-bold text-[#0F2A56] dark:text-white border-b-2 border-[#0F2A56] dark:border-sky-400'
+                : 'w-8 h-8 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-40 transition';
+            if (!disabled && !active) btn.onclick = () => goToLearningPage(page);
+            return btn;
+        };
+
+        btnWrap.appendChild(makeBtn('‹', currentLearningPage - 1, currentLearningPage <= 1));
+        for (let i = 1; i <= totalPages; i++) {
+            btnWrap.appendChild(makeBtn(String(i), i, false, i === currentLearningPage));
+        }
+        btnWrap.appendChild(makeBtn('›', currentLearningPage + 1, currentLearningPage >= totalPages));
+    }
+
+    async function removeSavedCourse(courseId) {
+        const res = await NexusAuth.fetchWithAuth(`/api/v2/course/${courseId}/save/`, { method: 'POST' });
+        if (res.ok) {
+            showToast(window.getAppLang() === 'en' ? 'Removed from Saved' : 'Kursus dihapus dari Tersimpan', 'info');
+            await fetchLearningData();
+        }
+    }
+
+    async function quickCheckoutSaved(courseId) {
+        const res = await NexusAuth.fetchWithAuth(`/api/v2/course/${courseId}/checkout/`, { method: 'POST' });
+        const data = await res.json();
+        if (!res.ok) {
+            showToast(data.detail || 'Checkout failed.', 'error');
+            return;
+        }
+        showToast(window.getAppLang() === 'en' ? 'Course enrolled!' : 'Kursus berhasil dibeli!', 'success');
+        setTimeout(() => { window.location.href = `/learn/${courseId}/`; }, 800);
+    }
+
+    function shiftCalendarMonth(delta) {
+        calMonth += delta;
+        if (calMonth < 0) { calMonth = 11; calYear -= 1; }
+        else if (calMonth > 11) { calMonth = 0; calYear += 1; }
+        renderCalendar();
+    }
+
+    function renderCalendar() {
+        const lang = window.getAppLang();
+        document.getElementById('cal-month-title').textContent = `${MONTH_NAMES[lang][calMonth]} ${calYear}`;
+        const weekdaysEl = document.getElementById('cal-weekdays');
+        weekdaysEl.innerHTML = lang === 'en'
+            ? '<span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span><span>Su</span>'
+            : '<span>Sn</span><span>Sl</span><span>Rb</span><span>Km</span><span>Jm</span><span>Sb</span><span>Mg</span>';
+
+        const grid = document.getElementById('cal-days-grid');
+        const activeSet = new Set((learningData?.calendar?.active_dates) || []);
+
+        const firstDay = new Date(calYear, calMonth, 1);
+        const startOffset = (firstDay.getDay() + 6) % 7;
+        const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+        const todayIso = `${nowDate.getFullYear()}-${String(nowDate.getMonth() + 1).padStart(2, '0')}-${String(nowDate.getDate()).padStart(2, '0')}`;
+
+        let html = '';
+        for (let i = 0; i < startOffset; i++) html += '<span></span>';
+        for (let d = 1; d <= daysInMonth; d++) {
+            const iso = `${calYear}-${String(calMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+            const isToday = iso === todayIso;
+            const isActive = activeSet.has(iso);
+
+            let cls = 'w-8 h-8 mx-auto flex flex-col items-center justify-center rounded-full text-xs ';
+            if (isToday) cls += 'border-2 border-indigo-600 text-indigo-700 dark:text-sky-300 font-bold ';
+            else if (isActive) cls += 'text-slate-900 dark:text-white font-semibold ';
+            else cls += 'text-slate-600 dark:text-slate-400 ';
+
+            const underline = isActive
+                ? '<span class="w-3.5 h-0.5 bg-indigo-600 rounded-full mt-0.5"></span>'
+                : '<span class="w-3.5 h-0.5 bg-transparent mt-0.5"></span>';
+
+            html += `<div class="${cls}"><span>${d}</span>${underline}</div>`;
+        }
+        grid.innerHTML = html;
+    }
+
+    function renderRecentCertificates() {
+        const container = document.getElementById('recent-certs-list');
+        const allCerts = [
+            ...(learningData?.specialization_certificates || []).map((s) => ({ title: s.title, code: s.certificate_code })),
+            ...(learningData?.certificates || []).map((c) => ({ title: c.course_title, code: c.certificate_code })),
+        ];
+        if (allCerts.length === 0) {
+            container.innerHTML = `<p class="text-xs text-slate-500 dark:text-slate-400">${window.getAppLang() === 'en' ? 'No certificates earned yet.' : 'Belum ada sertifikat yang diterbitkan.'}</p>`;
+            return;
+        }
+        container.innerHTML = allCerts.slice(0, 3).map((cert) => `
+            <div class="flex items-start gap-3 pb-3 border-b last:border-b-0 border-slate-100 dark:border-slate-800">
+                <div class="w-10 h-10 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 flex items-center justify-center font-display font-extrabold text-sm text-[#0F2A56] dark:text-white flex-shrink-0">N</div>
+                <div class="min-w-0">
+                    <div class="text-xs font-bold text-slate-900 dark:text-white line-clamp-2">${escapeHtml(cert.title)}</div>
+                    <div class="mt-1.5 flex items-center gap-3 text-[11px] font-semibold">
+                        <button onclick="openLinkedInShare('${escapeHtml(cert.title)}', '${escapeHtml(cert.code)}')" class="text-[#0056D2] hover:underline">${escapeHtml(t('ml_add_linkedin'))}</button>
+                        <a href="/certificate/${encodeURIComponent(cert.code)}/" class="text-[#0056D2] hover:underline">${escapeHtml(t('ml_view_cert'))}</a>
+                    </div>
+                </div>
+            </div>
+        `).join('');
+    }
+</script>
+{% endblock %}

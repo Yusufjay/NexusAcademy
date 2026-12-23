@@ -1,0 +1,140 @@
+{% extends "academy/base.html" %}
+
+{% block title %}{{ page.title }} — NexusAcademy{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="{{ page.hero_bg }} text-white border-b border-slate-800/20">
+    <div class="w-full max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 py-16 lg:py-22">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+            <div class="lg:col-span-7">
+                <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/15 border border-white/25 text-xs font-bold uppercase tracking-wider mb-5">
+                    {{ page.badge }}
+                </span>
+                <h1 class="text-3xl sm:text-5xl font-display font-extrabold tracking-tight leading-tight">
+                    {{ page.headline }}
+                </h1>
+                <p class="mt-5 text-base sm:text-lg text-blue-100 leading-relaxed max-w-2xl">
+                    {{ page.subheadline }}
+                </p>
+                <div class="mt-8 flex flex-wrap items-center gap-3.5">
+                    <a href="{{ page.cta_primary_href }}" class="px-6 py-3.5 rounded-xl bg-white text-[#0F2A56] hover:bg-blue-50 font-bold text-sm shadow-sm transition">
+                        {{ page.cta_primary_label }}
+                    </a>
+                    <a href="{{ page.cta_secondary_href }}" class="px-6 py-3.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/30 text-white font-semibold text-sm transition">
+                        {{ page.cta_secondary_label }}
+                    </a>
+                </div>
+            </div>
+
+            <div class="lg:col-span-5">
+                <div class="bg-white/10 backdrop-blur-md border border-white/20 rounded-3xl p-7 space-y-5">
+                    <div class="text-xs font-bold uppercase tracking-widest text-blue-100">{{ page.metrics_title }}</div>
+                    <div class="grid grid-cols-2 gap-4">
+                        {% for m in page.metrics %}
+                        <div class="bg-white/10 rounded-2xl p-4 border border-white/10">
+                            <div class="text-2xl sm:text-3xl font-display font-extrabold">{{ m.value }}</div>
+                            <div class="text-xs text-blue-100 mt-1">{{ m.label }}</div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Benefits / Pillars Section -->
+<section class="w-full max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 py-16">
+    <div class="max-w-3xl mb-10">
+        <span class="text-xs font-bold uppercase tracking-widest text-[#0056D2]">{{ page.features_badge }}</span>
+        <h2 class="mt-2 text-2xl sm:text-3xl font-display font-extrabold text-[#0F2A56] dark:text-white">
+            {{ page.features_title }}
+        </h2>
+        <p class="mt-2 text-sm sm:text-base text-slate-600 dark:text-slate-400">
+            {{ page.features_subtitle }}
+        </p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {% for f in page.features %}
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm hover:shadow-md transition">
+            <div class="w-11 h-11 rounded-xl bg-blue-50 dark:bg-blue-900/40 text-[#0056D2] dark:text-sky-300 flex items-center justify-center font-display font-extrabold text-lg mb-4">
+                {{ forloop.counter }}
+            </div>
+            <h3 class="font-display font-bold text-lg text-[#0F2A56] dark:text-white">{{ f.title }}</h3>
+            <p class="mt-2 text-sm text-slate-600 dark:text-slate-400 leading-relaxed">{{ f.desc }}</p>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- Live Sample Courses Strip -->
+<section class="bg-white dark:bg-slate-900 border-y border-slate-200 dark:border-slate-800 py-14">
+    <div class="w-full max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+            <div>
+                <span class="text-xs font-bold uppercase tracking-widest text-[#0056D2]">Program Unggulan</span>
+                <h2 class="mt-1 text-2xl font-display font-extrabold text-[#0F2A56] dark:text-white">
+                    Kurikulum Relevan untuk {{ page.short_label }}
+                </h2>
+            </div>
+            <a href="/courses-api/#katalog-kursus" class="text-sm font-semibold text-[#0056D2] hover:underline">
+                Lihat Semua Kursus →
+            </a>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {% for course in courses %}
+            <div class="bg-slate-50 dark:bg-slate-800/70 rounded-2xl border border-slate-200 dark:border-slate-700 p-5 flex flex-col justify-between">
+                <div>
+                    <span class="inline-block px-2.5 py-0.5 rounded-md bg-blue-100 dark:bg-blue-900/50 text-[#0056D2] dark:text-sky-300 text-[11px] font-bold uppercase mb-2">
+                        {{ course.category }}
+                    </span>
+                    <h3 class="font-display font-bold text-base text-[#0F2A56] dark:text-white">{{ course.name }}</h3>
+                    <p class="mt-2 text-xs text-slate-600 dark:text-slate-400 line-clamp-3">{{ course.description }}</p>
+                </div>
+                <div class="mt-4 pt-3 border-t border-slate-200/80 dark:border-slate-700 flex items-center justify-between">
+                    <span class="text-sm font-bold text-[#0F2A56] dark:text-white">Rp {{ course.price|floatformat:0 }}</span>
+                    <a href="/courses-api/#katalog-kursus" class="text-xs font-semibold text-[#0056D2] dark:text-sky-400 hover:underline">
+                        Pelajari →
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Quote & CTA Footer Strip -->
+<section class="w-full max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 py-16">
+    <div class="bg-gradient-to-r from-[#0F2A56] to-[#0056D2] rounded-3xl p-8 sm:p-12 text-white flex flex-col lg:flex-row lg:items-center justify-between gap-8 shadow-lg">
+        <div class="max-w-2xl">
+            <p class="text-base sm:text-xl font-medium italic leading-relaxed text-blue-50">
+                "{{ page.quote_text }}"
+            </p>
+            <div class="mt-4 text-sm font-bold text-white">{{ page.quote_author }}</div>
+            <div class="text-xs text-blue-200">{{ page.quote_role }}</div>
+        </div>
+        <div class="flex flex-col sm:flex-row gap-3 flex-shrink-0">
+            <a href="{{ page.cta_primary_href }}" class="px-6 py-3.5 rounded-xl bg-white text-[#0F2A56] hover:bg-blue-50 font-bold text-sm text-center transition">
+                {{ page.cta_primary_label }}
+            </a>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    (function highlightTopAudience() {
+        const currentSeg = "{{ segment_key }}";
+        document.querySelectorAll('.audience-top-link').forEach((link) => {
+            if (link.getAttribute('data-audience') === currentSeg) {
+                link.classList.add('text-white', 'border-sky-400');
+                link.classList.remove('border-transparent');
+            }
+        });
+    })();
+</script>
+{% endblock %}

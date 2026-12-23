@@ -1,0 +1,494 @@
+{% extends "academy/base.html" %}
+
+{% block title %}Pengaturan Akun — NexusAcademy{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <h1 class="text-2xl sm:text-3xl font-display font-bold text-slate-900 dark:text-white mb-6" data-i18n="set_title">Pengaturan akun</h1>
+
+    <!-- Sub-Navigation Tabs (sesuai Foto 4) -->
+    <div class="border-b border-slate-200 dark:border-slate-800 mb-7 overflow-x-auto">
+        <div class="flex items-center gap-6 whitespace-nowrap text-sm">
+            <button onclick="switchSettingsTab('akun')" id="stab-akun" class="stab-btn py-3 border-b-2 border-[#0F2A56] dark:border-sky-400 text-[#0F2A56] dark:text-white font-semibold transition" data-i18n="set_tab_acc">
+                Akun
+            </button>
+            <button onclick="switchSettingsTab('komunikasi')" id="stab-komunikasi" class="stab-btn py-3 border-b-2 border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white font-medium transition" data-i18n="set_tab_comm">
+                Preferensi Komunikasi
+            </button>
+            <button onclick="switchSettingsTab('personalisasi')" id="stab-personalisasi" class="stab-btn py-3 border-b-2 border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white font-medium transition" data-i18n="set_tab_pers">
+                Personalisasi
+            </button>
+            <button onclick="switchSettingsTab('kalender')" id="stab-kalender" class="stab-btn py-3 border-b-2 border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white font-medium transition" data-i18n="set_tab_cal">
+                Sinkronisasi Kalender
+            </button>
+            <button onclick="switchSettingsTab('catatan')" id="stab-catatan" class="stab-btn py-3 border-b-2 border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white font-medium transition" data-i18n="set_tab_notes">
+                Catatan &amp; Sorotan
+            </button>
+        </div>
+    </div>
+
+    <!-- TAB: AKUN (Foto 4 & Foto 5) -->
+    <div id="panel-akun" class="space-y-6">
+        <!-- 1. Informasi pribadi (tanpa Zona Waktu sesuai permintaan) -->
+        <section class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm">
+            <h2 class="text-base font-display font-bold text-slate-900 dark:text-white" data-i18n="set_personal">Informasi pribadi</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 mb-5" data-i18n="set_personal_sub">Perbarui data diri Anda dan tampilan profil Anda bagi orang lain.</p>
+
+            <form id="personal-info-form" class="space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="set-fullname" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5" data-i18n="set_fullname">Nama lengkap</label>
+                        <input id="set-fullname" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-[#0056D2]" />
+                    </div>
+                    <div>
+                        <label for="set-email" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5" data-i18n="set_email">Alamat email</label>
+                        <input id="set-email" type="email" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800/70 text-sm text-slate-700 dark:text-slate-300 focus:outline-none focus:border-[#0056D2]" />
+                    </div>
+                </div>
+
+                <div class="max-w-sm">
+                    <label for="set-language" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5" data-i18n="set_lang">Bahasa</label>
+                    <select id="set-language" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-[#0056D2]">
+                        <option value="id">Bahasa Indonesia</option>
+                        <option value="en">English</option>
+                    </select>
+                </div>
+
+                <div class="pt-1">
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-[#0056D2] hover:bg-[#00419E] text-white text-sm font-semibold shadow-sm transition" data-i18n="set_save">
+                        Simpan Perubahan
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <!-- 2. Foto profil -->
+        <section class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm">
+            <h2 class="text-base font-display font-bold text-slate-900 dark:text-white mb-4" data-i18n="set_photo">Foto profil</h2>
+
+            <div class="flex flex-col sm:flex-row sm:items-center gap-5">
+                <div id="profile-photo-preview-wrap" class="w-20 h-20 rounded-full bg-[#0F2A56] text-white font-display font-bold text-2xl flex items-center justify-center overflow-hidden border-2 border-slate-200 dark:border-slate-700 flex-shrink-0">
+                    <span id="profile-photo-initial">U</span>
+                    <img id="profile-photo-img" src="" alt="Foto Profil" class="hidden w-full h-full object-cover" />
+                </div>
+
+                <div class="space-y-3">
+                    <p class="text-xs text-slate-500 dark:text-slate-400" data-i18n="set_photo_hint">Ukuran maksimum: 1 MB. Format yang didukung: JPG, GIF, atau PNG.</p>
+                    <div class="flex flex-wrap items-center gap-3">
+                        <input id="avatar-file-input" type="file" accept="image/png,image/jpeg,image/gif" class="hidden" onchange="handleAvatarFileChange(event)" />
+                        <button type="button" onclick="document.getElementById('avatar-file-input').click()" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-xs font-semibold text-slate-800 dark:text-white transition" data-i18n="set_upload_photo">
+                            Unggah gambar
+                        </button>
+                        <button type="button" onclick="removeProfilePhoto()" class="text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-red-600 transition" data-i18n="set_remove_photo">
+                            Hapus foto
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-5">
+                <button type="button" onclick="saveProfilePhoto()" class="px-5 py-2.5 rounded-xl bg-[#0056D2] hover:bg-[#00419E] text-white text-sm font-semibold shadow-sm transition" data-i18n="set_save">
+                    Simpan Perubahan
+                </button>
+            </div>
+        </section>
+
+        <!-- 3. Tampilan (Mode Terang / Gelap) -->
+        <section class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+                <h2 class="text-base font-display font-bold text-slate-900 dark:text-white" data-i18n="set_appearance">Tampilan</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5" data-i18n="set_appearance_sub">Personalisasikan tampilan NexusAcademy melalui kontrol tema.</p>
+            </div>
+            <select id="set-theme" onchange="handleThemeChange()" class="w-full sm:w-48 px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm text-slate-900 dark:text-white font-medium focus:outline-none focus:border-[#0056D2]">
+                <option value="light" data-i18n="set_theme_light">Mode terang</option>
+                <option value="dark" data-i18n="set_theme_dark">Mode gelap</option>
+            </select>
+        </section>
+
+        <!-- 4. Efek suara -->
+        <section class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm flex items-center justify-between gap-4">
+            <div>
+                <h2 class="text-base font-display font-bold text-slate-900 dark:text-white" data-i18n="set_sound">Efek suara</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5" data-i18n="set_sound_sub">Suara perayaan yang diputar setelah Anda menyelesaikan item, modul, dan lulus penilaian.</p>
+            </div>
+            <label class="relative inline-flex items-center cursor-pointer flex-shrink-0">
+                <input id="set-sound-effects" type="checkbox" onchange="handleSoundToggle()" class="sr-only peer" />
+                <div class="w-11 h-6 bg-slate-300 dark:bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#0056D2]"></div>
+            </label>
+        </section>
+
+        <!-- 5. Email pemulihan -->
+        <section class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm">
+            <h2 class="text-base font-display font-bold text-slate-900 dark:text-white" data-i18n="set_recovery">Email pemulihan</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 mb-4" data-i18n="set_recovery_sub">Email pemulihan pribadi memastikan Anda masih bisa mengakses pencapaian Anda jika kehilangan akses ke akun utama.</p>
+            <div class="flex flex-col sm:flex-row gap-3">
+                <input id="set-recovery-email" type="email" placeholder="email.pemulihan@gmail.com" class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-[#0056D2]" />
+                <button type="button" onclick="saveRecoveryEmail()" class="px-5 py-2.5 rounded-xl bg-[#0056D2] hover:bg-[#00419E] text-white text-sm font-semibold transition" data-i18n="set_save_email">
+                    Simpan Email
+                </button>
+            </div>
+        </section>
+
+        <!-- 6. Verifikasi ID Saya -->
+        <section class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm">
+            <h2 class="text-base font-display font-bold text-slate-900 dark:text-white mb-2" data-i18n="set_verify_id">Verifikasi ID Saya</h2>
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                Nama Anda, <strong id="verified-id-name" class="text-slate-900 dark:text-white">-</strong>, telah diverifikasi. Ini adalah nama yang akan muncul di sertifikat Anda.
+                Jika Anda memiliki pertanyaan mengenai Verifikasi ID, buka <a href="javascript:void(0)" onclick="openHelpModal()" class="text-[#0056D2] hover:underline font-medium">Halaman dukungan Verifikasi ID</a>.
+            </p>
+        </section>
+
+        <!-- 7. Ubah kata sandi -->
+        <section class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm">
+            <h2 class="text-base font-display font-bold text-slate-900 dark:text-white" data-i18n="set_change_pwd">Ubah kata sandi</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 mb-5" data-i18n="set_change_pwd_sub">Perbarui kata sandi secara berkala untuk menjaga keamanan akun Anda.</p>
+
+            <div id="pwd-alert" class="hidden mb-4 p-3 rounded-xl text-xs font-semibold"></div>
+
+            <form id="change-password-form" class="space-y-4">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Password saat ini <span class="text-red-500">*</span></label>
+                            <div class="relative">
+                                <input id="pwd-current" type="password" required class="w-full px-3.5 py-2.5 pr-10 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-[#0056D2]" />
+                                <button type="button" onclick="togglePwdVisibility('pwd-current')" class="absolute right-3 top-2.5 text-slate-400 hover:text-slate-600 text-xs">👁</button>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Password baru <span class="text-red-500">*</span></label>
+                            <div class="relative">
+                                <input id="pwd-new" type="password" required oninput="validatePwdLengthHint()" class="w-full px-3.5 py-2.5 pr-10 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-[#0056D2]" />
+                                <button type="button" onclick="togglePwdVisibility('pwd-new')" class="absolute right-3 top-2.5 text-slate-400 hover:text-slate-600 text-xs">👁</button>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Konfirmasi kata sandi baru <span class="text-red-500">*</span></label>
+                            <div class="relative">
+                                <input id="pwd-confirm" type="password" required class="w-full px-3.5 py-2.5 pr-10 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-[#0056D2]" />
+                                <button type="button" onclick="togglePwdVisibility('pwd-confirm')" class="absolute right-3 top-2.5 text-slate-400 hover:text-slate-600 text-xs">👁</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Password Hint Box -->
+                    <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
+                        <div class="font-bold text-slate-800 dark:text-white mb-1.5">Kata sandi baru Anda harus:</div>
+                        <div id="pwd-length-hint" class="text-red-600 dark:text-red-400 font-medium">✕ Antara 8 dan 72 karakter</div>
+                    </div>
+                </div>
+
+                <button type="submit" class="px-5 py-2.5 rounded-xl bg-[#0056D2] hover:bg-[#00419E] text-white text-sm font-semibold shadow-sm transition">
+                    Ubah Kata Sandi
+                </button>
+            </form>
+        </section>
+
+        <!-- 8. Autentikasi dua faktor -->
+        <section class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm flex items-start justify-between gap-4">
+            <div>
+                <h2 class="text-base font-display font-bold text-slate-900 dark:text-white">Autentikasi dua faktor</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-xl leading-relaxed">
+                    Otentikasi dua faktor menambahkan lapisan keamanan tambahan pada akun NexusAcademy Anda. Perlindungan ekstra ini memastikan bahwa Anda adalah satu-satunya orang yang memiliki akses ke akun dan kursus Anda.
+                </p>
+            </div>
+            <label class="relative inline-flex items-center cursor-pointer flex-shrink-0 mt-1">
+                <input id="set-2fa" type="checkbox" onchange="handleTwoFactorToggle()" class="sr-only peer" />
+                <div class="w-11 h-6 bg-slate-300 dark:bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#0056D2]"></div>
+            </label>
+        </section>
+
+        <!-- 9. Hapus akun (sesuai Foto 5) -->
+        <section class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm">
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                <div>
+                    <h2 class="text-base font-display font-bold text-red-600 dark:text-red-400">Hapus akun</h2>
+                    <p class="text-xs text-slate-600 dark:text-slate-300 mt-1 max-w-xl leading-relaxed">
+                        Jika Anda menghapus akun Anda, informasi pribadi Anda akan dihapus dari server NexusAcademy, semua aktivitas kursus Anda akan dianonimkan dan semua sertifikat yang diperoleh akan dihapus.
+                        <span class="text-red-600 dark:text-red-400 font-semibold">Tindakan ini tidak bisa dibatalkan!</span>
+                    </p>
+                </div>
+                <button type="button" onclick="openDeleteAccountModal()" class="px-5 py-2.5 rounded-xl border border-[#0056D2] text-[#0056D2] dark:text-sky-300 hover:bg-red-50 dark:hover:bg-red-950/30 hover:border-red-500 hover:text-red-600 text-xs font-semibold whitespace-nowrap transition">
+                    Hapus akun
+                </button>
+            </div>
+
+            <div class="mt-4 p-3.5 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 text-xs text-amber-900 dark:text-amber-200 font-medium flex items-center gap-2.5">
+                <span>▲</span>
+                <span>Batalkan semua langganan aktif sebelum Anda menghapus akun Anda.</span>
+            </div>
+        </section>
+    </div>
+
+    <!-- Secondary Settings Tabs -->
+    <div id="panel-komunikasi" class="hidden bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-4">
+        <h2 class="font-display font-bold text-base text-slate-900 dark:text-white">Preferensi Komunikasi</h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400">Atur notifikasi pengingat jadwal belajar, pembaruan modul, dan ringkasan sertifikat mingguan.</p>
+        <label class="flex items-center justify-between p-4 rounded-xl border border-slate-200 dark:border-slate-800">
+            <span class="text-sm font-medium text-slate-700 dark:text-slate-200">Pengingat Target Belajar Mingguan</span>
+            <input type="checkbox" checked class="w-4 h-4 accent-[#0056D2]" onchange="showToast('Preferensi komunikasi diperbarui', 'success')" />
+        </label>
+        <label class="flex items-center justify-between p-4 rounded-xl border border-slate-200 dark:border-slate-800">
+            <span class="text-sm font-medium text-slate-700 dark:text-slate-200">Notifikasi Penerbitan Sertifikat</span>
+            <input type="checkbox" checked class="w-4 h-4 accent-[#0056D2]" onchange="showToast('Preferensi komunikasi diperbarui', 'success')" />
+        </label>
+    </div>
+
+    <div id="panel-personalisasi" class="hidden bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-4">
+        <h2 class="font-display font-bold text-base text-slate-900 dark:text-white">Personalisasi Pembelajaran</h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400">Pilih bidang minat utama Anda agar rekomendasi kursus lebih relevan.</p>
+        <div class="flex flex-wrap gap-2">
+            <span class="px-3.5 py-1.5 rounded-full bg-blue-50 dark:bg-blue-900/40 text-[#0056D2] dark:text-sky-300 text-xs font-semibold">Backend Engineering</span>
+            <span class="px-3.5 py-1.5 rounded-full bg-blue-50 dark:bg-blue-900/40 text-[#0056D2] dark:text-sky-300 text-xs font-semibold">Data Science &amp; AI</span>
+            <span class="px-3.5 py-1.5 rounded-full bg-blue-50 dark:bg-blue-900/40 text-[#0056D2] dark:text-sky-300 text-xs font-semibold">Cloud Native &amp; DevOps</span>
+            <span class="px-3.5 py-1.5 rounded-full bg-blue-50 dark:bg-blue-900/40 text-[#0056D2] dark:text-sky-300 text-xs font-semibold">Cyber Security</span>
+        </div>
+    </div>
+
+    <div id="panel-kalender" class="hidden bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-3">
+        <h2 class="font-display font-bold text-base text-slate-900 dark:text-white">Sinkronisasi Kalender</h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400">Kalender target harian Anda di halaman <a href="/my-courses/" class="text-[#0056D2] hover:underline font-semibold">Pembelajaran Saya</a> otomatis mencatat setiap modul yang diselesaikan.</p>
+    </div>
+
+    <div id="panel-catatan" class="hidden bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-3">
+        <h2 class="font-display font-bold text-base text-slate-900 dark:text-white">Catatan &amp; Sorotan</h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400">Gunakan kolom Diskusi Modul di Ruang Belajar untuk menyimpan catatan dan berdiskusi bersama mentor.</p>
+    </div>
+</div>
+
+<!-- Modal Konfirmasi Hapus Akun -->
+<div id="delete-account-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/70 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-2xl border border-red-200 dark:border-red-900 shadow-2xl p-6">
+        <h3 class="font-display font-bold text-lg text-red-600 dark:text-red-400">Konfirmasi Hapus Akun</h3>
+        <p class="text-xs text-slate-600 dark:text-slate-300 mt-2 leading-relaxed">
+            Masukkan kata sandi Anda untuk menghapus akun secara permanen. Semua progres modul, enrollment, dan sertifikat Anda akan dihapus dan tidak dapat dipulihkan.
+        </p>
+        <div id="delete-acc-error" class="hidden mt-3 p-2.5 rounded-lg bg-red-50 text-red-700 text-xs font-semibold"></div>
+        <form id="delete-account-form" class="mt-4 space-y-4">
+            <input id="delete-acc-password" type="password" required placeholder="Masukkan kata sandi Anda" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-red-500" />
+            <div class="flex items-center justify-end gap-2.5">
+                <button type="button" onclick="closeDeleteAccountModal()" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-sm font-semibold text-slate-700 dark:text-slate-200">Batal</button>
+                <button type="submit" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-semibold">Ya, Hapus Akun Saya</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    let stagedAvatarData = null;
+
+    (async function initSettings() {
+        const user = await window.nexusAuthReady;
+        if (!user) {
+            window.location.href = '/login/?next=/settings/';
+            return;
+        }
+        populateSettings(user);
+    })();
+
+    function populateSettings(user) {
+        document.getElementById('set-fullname').value = user.full_name || user.username;
+        document.getElementById('set-email').value = user.email || '';
+        document.getElementById('set-language').value = user.language || 'id';
+        document.getElementById('set-theme').value = user.theme || 'light';
+        document.getElementById('set-sound-effects').checked = user.sound_effects !== false;
+        document.getElementById('set-recovery-email').value = user.recovery_email || '';
+        document.getElementById('set-2fa').checked = Boolean(user.two_factor_enabled);
+        document.getElementById('verified-id-name').textContent = (user.full_name || user.username).toUpperCase();
+
+        stagedAvatarData = user.avatar_data || '';
+        renderAvatarPreview(stagedAvatarData, user.first_name || user.username);
+    }
+
+    function renderAvatarPreview(avatarData, name) {
+        const initialEl = document.getElementById('profile-photo-initial');
+        const imgEl = document.getElementById('profile-photo-img');
+        initialEl.textContent = (name || 'U').slice(0, 1).toUpperCase();
+        if (avatarData) {
+            imgEl.src = avatarData;
+            imgEl.classList.remove('hidden');
+            initialEl.classList.add('hidden');
+        } else {
+            imgEl.classList.add('hidden');
+            initialEl.classList.remove('hidden');
+        }
+    }
+
+    function switchSettingsTab(tab) {
+        ['akun', 'komunikasi', 'personalisasi', 'kalender', 'catatan'].forEach((t) => {
+            const btn = document.getElementById(`stab-${t}`);
+            const panel = document.getElementById(`panel-${t}`);
+            if (t === tab) {
+                btn.className = 'stab-btn py-3 border-b-2 border-[#0F2A56] dark:border-sky-400 text-[#0F2A56] dark:text-white font-semibold transition';
+                panel.classList.remove('hidden');
+            } else {
+                btn.className = 'stab-btn py-3 border-b-2 border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white font-medium transition';
+                panel.classList.add('hidden');
+            }
+        });
+    }
+
+    async function saveProfilePatch(payload, successMsg) {
+        const res = await NexusAuth.fetchWithAuth('/api/v2/auth/profile', {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+            showToast(data.detail || 'Gagal menyimpan perubahan.', 'error');
+            return null;
+        }
+        NexusAuth.setUser(data);
+        NexusAuth.updateNavbar(data);
+        populateSettings(data);
+        if (successMsg) showToast(successMsg, 'success');
+        return data;
+    }
+
+    document.getElementById('personal-info-form').addEventListener('submit', async function (e) {
+        e.preventDefault();
+        const lang = document.getElementById('set-language').value;
+        applyLanguageUI(lang);
+        await saveProfilePatch({
+            full_name: document.getElementById('set-fullname').value.trim(),
+            email: document.getElementById('set-email').value.trim(),
+            language: lang,
+        }, 'Informasi pribadi berhasil disimpan');
+    });
+
+    function handleAvatarFileChange(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        if (file.size > 1024 * 1024) {
+            showToast('Ukuran gambar maksimal 1 MB!', 'error');
+            return;
+        }
+        const reader = new FileReader();
+        reader.onload = function (e) {
+            stagedAvatarData = e.target.result;
+            renderAvatarPreview(stagedAvatarData, NexusAuth.currentUser?.username);
+        };
+        reader.readAsDataURL(file);
+    }
+
+    function removeProfilePhoto() {
+        stagedAvatarData = '';
+        renderAvatarPreview('', NexusAuth.currentUser?.username);
+    }
+
+    async function saveProfilePhoto() {
+        await saveProfilePatch({ avatar_data: stagedAvatarData || '' }, 'Foto profil berhasil diperbarui');
+    }
+
+    async function handleThemeChange() {
+        const theme = document.getElementById('set-theme').value;
+        applyTheme(theme);
+        await saveProfilePatch({ theme }, theme === 'dark' ? 'Mode gelap diaktifkan' : 'Mode terang diaktifkan');
+    }
+
+    async function handleSoundToggle() {
+        const enabled = document.getElementById('set-sound-effects').checked;
+        localStorage.setItem('nexus_sound_effects', String(enabled));
+        if (enabled) NexusSound.playSuccess();
+        await saveProfilePatch({ sound_effects: enabled }, enabled ? 'Efek suara diaktifkan' : 'Efek suara dimatikan');
+    }
+
+    async function saveRecoveryEmail() {
+        const val = document.getElementById('set-recovery-email').value.trim();
+        await saveProfilePatch({ recovery_email: val }, 'Email pemulihan berhasil disimpan');
+    }
+
+    async function handleTwoFactorToggle() {
+        const enabled = document.getElementById('set-2fa').checked;
+        await saveProfilePatch({ two_factor_enabled: enabled }, enabled ? 'Autentikasi dua faktor diaktifkan' : 'Autentikasi dua faktor dinonaktifkan');
+    }
+
+    function togglePwdVisibility(inputId) {
+        const el = document.getElementById(inputId);
+        el.type = el.type === 'password' ? 'text' : 'password';
+    }
+
+    function validatePwdLengthHint() {
+        const val = document.getElementById('pwd-new').value;
+        const hint = document.getElementById('pwd-length-hint');
+        if (val.length >= 8 && val.length <= 72) {
+            hint.textContent = '✓ Antara 8 dan 72 karakter';
+            hint.className = 'text-emerald-600 dark:text-emerald-400 font-semibold';
+        } else {
+            hint.textContent = '✕ Antara 8 dan 72 karakter';
+            hint.className = 'text-red-600 dark:text-red-400 font-medium';
+        }
+    }
+
+    document.getElementById('change-password-form').addEventListener('submit', async function (e) {
+        e.preventDefault();
+        const alertBox = document.getElementById('pwd-alert');
+        alertBox.classList.add('hidden');
+
+        const payload = {
+            current_password: document.getElementById('pwd-current').value,
+            new_password: document.getElementById('pwd-new').value,
+            confirm_password: document.getElementById('pwd-confirm').value,
+        };
+
+        const res = await NexusAuth.fetchWithAuth('/api/v2/auth/change-password', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+            alertBox.className = 'mb-4 p-3 rounded-xl text-xs font-semibold bg-red-50 text-red-700 border border-red-200';
+            alertBox.textContent = data.detail || 'Gagal mengubah kata sandi.';
+            alertBox.classList.remove('hidden');
+            return;
+        }
+        alertBox.className = 'mb-4 p-3 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200';
+        alertBox.textContent = data.message;
+        alertBox.classList.remove('hidden');
+        this.reset();
+        validatePwdLengthHint();
+        showToast('Kata sandi berhasil diperbarui!', 'success');
+    });
+
+    function openDeleteAccountModal() {
+        document.getElementById('delete-acc-error').classList.add('hidden');
+        document.getElementById('delete-acc-password').value = '';
+        const modal = document.getElementById('delete-account-modal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+    }
+
+    function closeDeleteAccountModal() {
+        const modal = document.getElementById('delete-account-modal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+    }
+
+    document.getElementById('delete-account-form').addEventListener('submit', async function (e) {
+        e.preventDefault();
+        const errBox = document.getElementById('delete-acc-error');
+        errBox.classList.add('hidden');
+        const password = document.getElementById('delete-acc-password').value;
+
+        const res = await NexusAuth.fetchWithAuth('/api/v2/auth/account', {
+            method: 'DELETE',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ password }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+            errBox.textContent = data.detail || 'Gagal menghapus akun.';
+            errBox.classList.remove('hidden');
+            return;
+        }
+        NexusAuth.clearAuth();
+        window.location.href = '/';
+    });
+</script>
+{% endblock %}

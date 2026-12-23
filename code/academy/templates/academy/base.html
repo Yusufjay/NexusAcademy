@@ -1,0 +1,1279 @@
+<!DOCTYPE html>
+<html lang="id" class="">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <title>{% block title %}NexusAcademy — Platform E-Learning Modern{% endblock %}</title>
+    <!-- Browser Tab Icon ("N" Logo NexusAcademy) -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230056D2'/%3E%3Cpath d='M18 48V16h7.5l14 20.5V16H46v32h-7.5l-14-20.5V48H18z' fill='%23FFFFFF'/%3E%3C/svg%3E" />
+    <script>
+        (function () {
+            try {
+                // Default selalu Mode Terang sebelum login; Mode Gelap hanya aktif jika sudah login & memilih dark
+                const hasToken = Boolean(localStorage.getItem('nexus_access_token'));
+                const savedTheme = localStorage.getItem('nexus_theme');
+                if (hasToken && savedTheme === 'dark') {
+                    document.documentElement.classList.add('dark');
+                } else {
+                    document.documentElement.classList.remove('dark');
+                }
+            } catch (e) {}
+        })();
+    </script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        coursera: {
+                            blue: '#0056D2',
+                            dark: '#00419E',
+                            navy: '#0F2A56',
+                            light: '#F2F6FC',
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+        }
+        h1, h2, h3, .font-display {
+            font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+        }
+        @keyframes nexusPulseN {
+            0%, 100% {
+                opacity: 0.35;
+                transform: scale(0.96);
+            }
+            50% {
+                opacity: 1;
+                transform: scale(1.04);
+            }
+        }
+        .nexus-n-loader {
+            animation: nexusPulseN 1.3s ease-in-out infinite;
+        }
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+            body {
+                background-color: #FFFFFF !important;
+                color: #0F172A !important;
+            }
+            main {
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+        }
+    </style>
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="min-h-screen flex flex-col bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200">
+
+    <!-- Top Coursera-style Audience Strip: HANYA untuk Guest (tampilan awal & login), disembunyikan setelah login -->
+    <div id="audience-top-strip" class="no-print bg-[#081938] text-slate-300 text-xs border-b border-white/10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-9 flex items-center justify-between overflow-x-auto">
+            <div class="flex items-center gap-6 whitespace-nowrap">
+                <a href="/pricing/?tier=individu" class="audience-top-link hover:text-white transition font-medium border-b-2 border-transparent py-2" data-audience="individu" data-i18n="aud_individual">Untuk Individu</a>
+                <a href="/pricing/?tier=bisnis" class="audience-top-link hover:text-white transition font-medium border-b-2 border-transparent py-2" data-audience="bisnis" data-i18n="aud_business">Untuk Bisnis</a>
+                <a href="/pricing/?tier=universitas" class="audience-top-link hover:text-white transition font-medium border-b-2 border-transparent py-2" data-audience="universitas" data-i18n="aud_university">Untuk Universitas</a>
+                <a href="/pricing/?tier=pemerintah" class="audience-top-link hover:text-white transition font-medium border-b-2 border-transparent py-2" data-audience="pemerintah" data-i18n="aud_government">Untuk Pemerintah</a>
+            </div>
+            <span class="hidden lg:inline text-[11px] text-slate-400">NexusAcademy Learning Network</span>
+        </div>
+    </div>
+    <script>
+        if (localStorage.getItem('nexus_access_token')) {
+            document.getElementById('audience-top-strip').classList.add('hidden');
+        }
+    </script>
+
+    <!-- Main Navbar -->
+    {% block site_header %}
+    <header id="main-navbar" class="no-print sticky top-0 z-40 {% block navbar_header_class %}bg-[#0F2A56] text-white border-b border-slate-800 shadow-md{% endblock %}">
+        <div class="{% block navbar_container_class %}max-w-7xl mx-auto px-4 sm:px-6 lg:px-8{% endblock %}">
+            <div class="flex items-center justify-between h-16 gap-4">
+                <!-- Left: Logo + Navigation -->
+                <div class="flex items-center gap-5 lg:gap-7 flex-shrink-0">
+                    <a href="/" class="flex items-center gap-2.5 group">
+                        <div class="w-9 h-9 rounded-lg bg-[#0056D2] flex items-center justify-center text-white font-display font-extrabold text-lg shadow-sm group-hover:bg-blue-500 transition">
+                            N
+                        </div>
+                        <span class="font-display font-bold text-xl tracking-tight text-white">
+                            Nexus<span class="text-sky-400">Academy</span>
+                        </span>
+                    </a>
+
+                    {% block nav_links_wrap %}
+                    <nav class="hidden md:flex items-center gap-1">
+                        <!-- Jelajahi Dropdown -->
+                        <div class="relative" id="explore-dropdown-wrap">
+                            <button onclick="toggleExploreMenu()" class="px-3 py-2 rounded-lg text-sm font-medium text-slate-200 hover:text-white hover:bg-white/10 transition inline-flex items-center gap-1">
+                                <span data-i18n="nav_explore">Jelajahi</span>
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                                </svg>
+                            </button>
+                            <div id="explore-menu" class="hidden absolute left-0 mt-2 w-64 rounded-2xl bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 shadow-xl border border-slate-200 dark:border-slate-700 p-2 z-50">
+                                <a href="/courses-api/" class="block px-3.5 py-2.5 rounded-xl hover:bg-blue-50 dark:hover:bg-slate-800 text-sm font-semibold text-[#0F2A56] dark:text-white">
+                                    <span data-i18n="explore_all_title">Semua Katalog Kursus</span>
+                                    <span class="block text-xs font-normal text-slate-500 dark:text-slate-400" data-i18n="explore_all_sub">Jelajahi semua program teknologi</span>
+                                </a>
+                                <a href="/courses-api/?search=Backend" class="block px-3.5 py-2 rounded-xl hover:bg-blue-50 dark:hover:bg-slate-800 text-sm">Backend &amp; Microservices</a>
+                                <a href="/courses-api/?search=Machine" class="block px-3.5 py-2 rounded-xl hover:bg-blue-50 dark:hover:bg-slate-800 text-sm">Data Science &amp; AI</a>
+                                <a href="/courses-api/?search=Next" class="block px-3.5 py-2 rounded-xl hover:bg-blue-50 dark:hover:bg-slate-800 text-sm">Frontend &amp; Web Modern</a>
+                                <a href="/courses-api/?search=Security" class="block px-3.5 py-2 rounded-xl hover:bg-blue-50 dark:hover:bg-slate-800 text-sm">Cyber Security &amp; Cloud</a>
+                            </div>
+                        </div>
+
+                        <a id="nav-my-courses" href="/my-courses/" data-nav-link="/my-courses/" class="hidden nav-link px-3 py-2 rounded-lg text-sm font-medium text-slate-200 hover:text-white hover:bg-white/10 transition whitespace-nowrap" data-i18n="nav_my_learning">
+                            Pembelajaran saya
+                        </a>
+                        <a id="nav-admin-dashboard" href="/dashboard/" data-nav-link="/dashboard/" class="hidden nav-link px-3 py-2 rounded-lg text-sm font-medium text-slate-200 hover:text-white hover:bg-white/10 transition whitespace-nowrap" data-i18n="nav_admin_dash">
+                            Dashboard Admin
+                        </a>
+                        <a id="nav-admin-analytics" href="/analytics/" data-nav-link="/analytics/" class="hidden nav-link px-3 py-2 rounded-lg text-sm font-medium text-slate-200 hover:text-white hover:bg-white/10 transition whitespace-nowrap" data-i18n="nav_admin_analytics">
+                            Analitik ORM
+                        </a>
+                    </nav>
+                    {% endblock %}
+                </div>
+
+                <!-- Center: Coursera-style Global Search -->
+                {% block nav_search_wrap %}
+                <form onsubmit="handleGlobalSearch(event)" class="hidden lg:flex flex-1 max-w-md items-center bg-white dark:bg-slate-900 rounded-full pl-4 pr-1.5 py-1 border border-slate-200 dark:border-slate-700 shadow-sm">
+                    <input
+                        id="global-search-input"
+                        type="text"
+                        placeholder="Cari pembelajaran di NexusAcademy..."
+                        data-i18n-placeholder="search_placeholder_global"
+                        class="flex-1 bg-transparent text-sm text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none"
+                    />
+                    <button type="submit" class="w-8 h-8 rounded-full bg-[#0056D2] hover:bg-[#00419E] text-white flex items-center justify-center transition flex-shrink-0" aria-label="Cari">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                        </svg>
+                    </button>
+                </form>
+                {% endblock %}
+
+                <!-- Right: Help, Language, Notifications, Profile Dropdown / Auth -->
+                <div class="hidden md:flex items-center gap-2">
+                    <!-- Help Button -->
+                    <button onclick="openHelpModal()" title="Pusat Bantuan" class="p-2 rounded-full text-slate-200 hover:text-white hover:bg-white/10 transition">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                    </button>
+
+                    <!-- Language Selector Icon -->
+                    <div class="relative">
+                        <button onclick="toggleLanguageMenu()" title="Pilih Bahasa" class="p-2 rounded-full text-slate-200 hover:text-white hover:bg-white/10 transition flex items-center gap-1">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"></path>
+                            </svg>
+                        </button>
+                        <div id="language-menu" class="hidden absolute right-0 mt-2 w-48 rounded-xl bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 shadow-xl border border-slate-200 dark:border-slate-700 p-1.5 z-50">
+                            <div class="px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400" data-i18n="choose_language">Pilih Bahasa</div>
+                            <button onclick="setAppLanguage('id')" class="w-full text-left px-3 py-2 rounded-lg text-sm hover:bg-blue-50 dark:hover:bg-slate-800 flex items-center justify-between">
+                                <span>Bahasa Indonesia</span>
+                                <span id="lang-check-id" class="text-[#0056D2] font-bold">✓</span>
+                            </button>
+                            <button onclick="setAppLanguage('en')" class="w-full text-left px-3 py-2 rounded-lg text-sm hover:bg-blue-50 dark:hover:bg-slate-800 flex items-center justify-between">
+                                <span>English</span>
+                                <span id="lang-check-en" class="hidden text-[#0056D2] font-bold">✓</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Notification Bell Icon -->
+                    <div class="relative">
+                        <button onclick="toggleNotificationMenu()" title="Notifikasi" class="relative p-2 rounded-full text-slate-200 hover:text-white hover:bg-white/10 transition">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path>
+                            </svg>
+                            <span id="notif-badge" class="hidden absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-red-600 text-white text-[10px] font-bold flex items-center justify-center">0</span>
+                        </button>
+
+                        <div id="notification-menu" class="hidden absolute right-0 mt-2 w-80 rounded-2xl bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 shadow-xl border border-slate-200 dark:border-slate-700 overflow-hidden z-50">
+                            <div class="px-4 py-3 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                                <span class="font-display font-bold text-sm text-[#0F2A56] dark:text-white" data-i18n="notif_title">Pembaruan &amp; Notifikasi</span>
+                                <span id="notif-count-label" class="text-xs text-[#0056D2] font-semibold"></span>
+                            </div>
+                            <div id="notification-list" class="max-h-80 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800">
+                                <div class="p-4 text-xs text-slate-500" data-i18n="notif_guest">Masuk untuk melihat notifikasi pembelajaran Anda.</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Guest Auth Buttons -->
+                    <div id="nav-guest-actions" class="flex items-center gap-2 ml-1">
+                        <a href="/login/" class="px-3.5 py-2 rounded-lg text-sm font-semibold text-slate-200 hover:text-white hover:bg-white/10 transition" data-i18n="nav_login">
+                            Masuk
+                        </a>
+                        <a href="/register/" class="px-4 py-2 rounded-lg text-sm font-semibold bg-[#0056D2] text-white hover:bg-blue-500 shadow-sm transition whitespace-nowrap" data-i18n="nav_register">
+                            Daftar Gratis
+                        </a>
+                    </div>
+
+                    <!-- Logged-in Avatar + Dropdown Menu (Foto Ketiga) -->
+                    <div id="nav-user-actions" class="hidden relative ml-1">
+                        <button onclick="toggleProfileDropdown()" id="profile-avatar-btn" class="w-9 h-9 rounded-full bg-[#0056D2] border-2 border-white/40 hover:border-white text-white font-bold text-sm flex items-center justify-center overflow-hidden shadow-sm transition">
+                            <span id="nav-user-avatar">U</span>
+                            <img id="nav-user-photo" src="" alt="Foto Profil" class="hidden w-full h-full object-cover" />
+                        </button>
+
+                        <!-- Dropdown Card (sesuai foto ke-3) -->
+                        <div id="profile-dropdown" class="hidden absolute right-0 mt-3 w-80 rounded-2xl bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 shadow-2xl border border-slate-200 dark:border-slate-700 overflow-hidden z-50">
+                            <div class="p-5 text-center border-b border-slate-100 dark:border-slate-800">
+                                <div class="w-12 h-12 mx-auto rounded-full bg-[#0F2A56] text-white font-display font-bold text-lg flex items-center justify-center overflow-hidden mb-2">
+                                    <span id="dropdown-user-avatar">U</span>
+                                    <img id="dropdown-user-photo" src="" alt="Foto Profil" class="hidden w-full h-full object-cover" />
+                                </div>
+                                <div id="dropdown-greeting" class="font-display font-bold text-base text-slate-900 dark:text-white">Hai, User</div>
+                                <span id="nav-user-role" class="inline-block mt-1 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-blue-100 text-[#0056D2] uppercase">student</span>
+                            </div>
+
+                            <!-- Account Context -->
+                            <div class="p-3 border-b border-slate-100 dark:border-slate-800 space-y-1.5">
+                                <a href="/courses-api/" class="flex items-center gap-3 p-2.5 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800 transition">
+                                    <div class="w-8 h-8 rounded-full bg-[#0056D2] text-white flex items-center justify-center font-display font-extrabold text-sm flex-shrink-0">N</div>
+                                    <div class="min-w-0">
+                                        <div class="text-xs font-semibold text-slate-900 dark:text-white truncate" data-i18n="ctx_personal_title">Pembelajaran Individu NexusAcademy</div>
+                                        <div class="text-[11px] text-slate-500 dark:text-slate-400" data-i18n="ctx_personal_sub">Akun Personal</div>
+                                    </div>
+                                </a>
+                                <a href="/my-courses/" id="dropdown-org-card" class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-blue-50/80 dark:bg-slate-800/80 border border-blue-100 dark:border-slate-700">
+                                    <div class="flex items-center gap-3 min-w-0">
+                                        <div class="w-8 h-8 rounded-full bg-[#0F2A56] text-sky-300 flex items-center justify-center font-bold text-xs flex-shrink-0">ID</div>
+                                        <div class="min-w-0">
+                                            <div class="text-xs font-semibold text-slate-900 dark:text-white truncate" data-i18n="ctx_active_title">Pembelajaran Terdaftar</div>
+                                            <div class="text-[11px] text-slate-500 dark:text-slate-400 truncate" data-i18n="ctx_active_sub">Program Aktif NexusAcademy</div>
+                                        </div>
+                                    </div>
+                                    <span class="text-[#0056D2] font-bold text-sm">✓</span>
+                                </a>
+                            </div>
+
+                            <!-- Dropdown Navigation Links -->
+                            <div class="py-2 text-sm">
+                                <a href="/" class="block px-5 py-2.5 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 transition" data-i18n="drop_home">Beranda</a>
+                                <a href="/my-courses/" id="dropdown-my-learning" class="block px-5 py-2.5 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 transition" data-i18n="drop_purchases">Pembelian Saya</a>
+                                <a href="/dashboard/" id="dropdown-admin-dash" class="hidden block px-5 py-2.5 hover:bg-slate-50 dark:hover:bg-slate-800 text-amber-600 dark:text-amber-400 font-semibold transition" data-i18n="nav_admin_dash">Dashboard Admin</a>
+                                <a href="/analytics/" id="dropdown-admin-analytics" class="hidden block px-5 py-2.5 hover:bg-slate-50 dark:hover:bg-slate-800 text-amber-600 dark:text-amber-400 font-semibold transition" data-i18n="nav_admin_analytics">Analitik ORM</a>
+                                <a href="/settings/" class="block px-5 py-2.5 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 transition" data-i18n="drop_settings">Pengaturan</a>
+                                <button onclick="toggleProfileDropdown(); toggleNotificationMenu();" class="w-full text-left px-5 py-2.5 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 transition" data-i18n="drop_updates">Pembaruan</button>
+                                <button onclick="toggleProfileDropdown(); openHelpModal();" class="w-full text-left px-5 py-2.5 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 transition" data-i18n="drop_help">Pusat Bantuan</button>
+                                <button onclick="toggleLanguageQuick()" class="w-full text-left px-5 py-2.5 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 transition flex items-center justify-between">
+                                    <span id="dropdown-lang-label">bahasa: Bahasa Indonesia</span>
+                                    <span class="text-xs text-[#0056D2] font-semibold" data-i18n="change_btn">Ubah</span>
+                                </button>
+                                <div class="border-t border-slate-100 dark:border-slate-800 mt-1 pt-1">
+                                    <button onclick="NexusAuth.logout()" class="w-full text-left px-5 py-2.5 hover:bg-red-50 dark:hover:bg-red-950/40 text-red-600 dark:text-red-400 font-semibold transition" data-i18n="drop_logout">
+                                        Keluar
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Mobile Menu Button -->
+                <button id="mobile-menu-btn" onclick="toggleMobileMenu()" class="md:hidden p-2 rounded-lg text-slate-200 hover:bg-white/10">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden border-t border-white/10 bg-[#0F2A56] px-4 py-3 space-y-2">
+            <a href="/courses-api/" class="block px-3 py-2 rounded-lg text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white" data-i18n="explore_all_title">Semua Katalog Kursus</a>
+            <a id="mobile-my-courses" href="/my-courses/" class="hidden block px-3 py-2 rounded-lg text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white" data-i18n="nav_my_learning">Pembelajaran saya</a>
+            <a id="mobile-settings-link" href="/settings/" class="hidden block px-3 py-2 rounded-lg text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white" data-i18n="drop_settings">Pengaturan</a>
+            <a id="mobile-admin-dashboard" href="/dashboard/" class="hidden block px-3 py-2 rounded-lg text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white" data-i18n="nav_admin_dash">Dashboard Admin</a>
+            <a id="mobile-admin-analytics" href="/analytics/" class="hidden block px-3 py-2 rounded-lg text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white" data-i18n="nav_admin_analytics">Analitik ORM</a>
+            <div class="pt-2 border-t border-white/10 flex items-center justify-between text-xs text-slate-300">
+                <span data-i18n="choose_language">Pilih Bahasa</span>
+                <div class="flex gap-2">
+                    <button onclick="setAppLanguage('id')" class="px-2 py-1 rounded bg-white/10">ID</button>
+                    <button onclick="setAppLanguage('en')" class="px-2 py-1 rounded bg-white/10">EN</button>
+                </div>
+            </div>
+            <div id="mobile-guest-actions" class="pt-2 border-t border-white/10 flex gap-2">
+                <a href="/login/" class="flex-1 text-center px-3 py-2 rounded-lg text-sm font-semibold text-white border border-white/25" data-i18n="nav_login">Masuk</a>
+                <a href="/register/" class="flex-1 text-center px-3 py-2 rounded-lg text-sm font-semibold bg-[#0056D2] text-white" data-i18n="nav_register">Daftar Gratis</a>
+            </div>
+            <div id="mobile-user-actions" class="hidden pt-2 border-t border-white/10 flex items-center justify-between">
+                <span id="mobile-user-label" class="text-sm font-semibold text-white"></span>
+                <button onclick="NexusAuth.logout()" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-red-200 border border-red-400/30 bg-red-500/20" data-i18n="drop_logout">Keluar</button>
+            </div>
+        </div>
+    </header>
+    {% endblock %}
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="no-print fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm"></div>
+
+    <!-- Global Minimalist "N" Loading Overlay (ONLY letter N, no text/circles/bars) -->
+    <div id="nexus-loader-overlay" class="no-print fixed inset-0 z-[100] hidden items-center justify-center bg-white/95 dark:bg-black/95 backdrop-blur-sm transition-colors">
+        <div class="nexus-n-loader select-none">
+            <svg class="w-16 h-16 text-[#0056D2] dark:text-[#9ab8f7]" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Loading">
+                <path d="M16 50V14h8.5l19 25V14H50v36h-8.5l-19-25v25H16z" fill="currentColor" />
+            </svg>
+        </div>
+    </div>
+
+    <!-- Help Modal -->
+    <div id="help-modal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+        <div class="bg-white dark:bg-slate-900 w-full max-w-lg rounded-2xl border border-slate-200 dark:border-slate-700 shadow-2xl p-6">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
+                <h3 class="font-display font-bold text-lg text-[#0F2A56] dark:text-white" data-i18n="help_title">Pusat Bantuan NexusAcademy</h3>
+                <button onclick="closeHelpModal()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
+            </div>
+            <div class="py-4 space-y-3 text-sm text-slate-600 dark:text-slate-300">
+                <p data-i18n="help_p1">1. Pilih kursus di Katalog, klik Lihat Detail / Beli Kursus, lalu lakukan Checkout untuk membuka seluruh modul.</p>
+                <p data-i18n="help_p2">2. Selesaikan 100% modul pada Ruang Belajar untuk menerbitkan sertifikat resmi dengan kode verifikasi unik.</p>
+                <p data-i18n="help_p3">3. Buka menu profil di kanan atas -> Pengaturan untuk mengganti foto profil, mode gelap/terang, atau kata sandi.</p>
+            </div>
+            <div class="pt-3 border-t border-slate-100 dark:border-slate-800 text-right">
+                <button onclick="closeHelpModal()" class="px-4 py-2 rounded-xl bg-[#0056D2] text-white text-sm font-semibold" data-i18n="help_ok">Mengerti</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="flex-1">
+        {% block content %}{% endblock %}
+    </main>
+
+    {% block site_footer %}
+    {% include "academy/partials/site_footer.html" %}
+    {% endblock %}
+
+    <script>
+        function toggleMobileMenu() {
+            document.getElementById('mobile-menu').classList.toggle('hidden');
+        }
+        function toggleExploreMenu() {
+            document.getElementById('explore-menu').classList.toggle('hidden');
+        }
+        function toggleLanguageMenu() {
+            document.getElementById('language-menu').classList.toggle('hidden');
+            document.getElementById('notification-menu').classList.add('hidden');
+            document.getElementById('profile-dropdown')?.classList.add('hidden');
+        }
+        function toggleNotificationMenu() {
+            document.getElementById('notification-menu').classList.toggle('hidden');
+            document.getElementById('language-menu').classList.add('hidden');
+            document.getElementById('profile-dropdown')?.classList.add('hidden');
+        }
+        function toggleProfileDropdown() {
+            document.getElementById('profile-dropdown').classList.toggle('hidden');
+            document.getElementById('language-menu').classList.add('hidden');
+            document.getElementById('notification-menu').classList.add('hidden');
+        }
+        function openHelpModal() {
+            const modal = document.getElementById('help-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+        function closeHelpModal() {
+            const modal = document.getElementById('help-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+        function handleGlobalSearch(e) {
+            e.preventDefault();
+            const q = document.getElementById('global-search-input').value.trim();
+            window.location.href = q ? `/courses-api/?search=${encodeURIComponent(q)}` : '/courses-api/';
+        }
+        function selectAudienceTab(segment) {
+            if (typeof window.activateAudienceSegment === 'function') {
+                window.activateAudienceSegment(segment);
+            }
+        }
+
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('#explore-dropdown-wrap')) {
+                document.getElementById('explore-menu')?.classList.add('hidden');
+            }
+            if (!e.target.closest('[onclick*="toggleLanguageMenu"]') && !e.target.closest('#language-menu')) {
+                document.getElementById('language-menu')?.classList.add('hidden');
+            }
+            if (!e.target.closest('[onclick*="toggleNotificationMenu"]') && !e.target.closest('#notification-menu')) {
+                document.getElementById('notification-menu')?.classList.add('hidden');
+            }
+            if (!e.target.closest('#nav-user-actions')) {
+                document.getElementById('profile-dropdown')?.classList.add('hidden');
+            }
+        });
+
+        function escapeHtml(value) {
+            if (value === null || value === undefined) return '';
+            return String(value)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function formatRupiah(angka) {
+            return 'Rp ' + Number(angka || 0).toLocaleString('id-ID');
+        }
+
+        function showNexusLoader() {
+            const overlay = document.getElementById('nexus-loader-overlay');
+            if (overlay) {
+                overlay.classList.remove('hidden');
+                overlay.classList.add('flex');
+            }
+        }
+
+        function hideNexusLoader() {
+            const overlay = document.getElementById('nexus-loader-overlay');
+            if (overlay) {
+                overlay.classList.add('hidden');
+                overlay.classList.remove('flex');
+            }
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const colors = {
+                success: 'bg-emerald-600 text-white',
+                error: 'bg-red-600 text-white',
+                info: 'bg-[#0F2A56] text-white border border-white/15',
+            };
+            const el = document.createElement('div');
+            el.className = `${colors[type] || colors.info} px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center justify-between gap-3 transition-opacity duration-300`;
+            el.innerHTML = `<span>${escapeHtml(message)}</span>`;
+            container.appendChild(el);
+            setTimeout(() => {
+                el.style.opacity = '0';
+                setTimeout(() => el.remove(), 300);
+            }, 3500);
+        }
+
+        // Theme Manager: default Light Mode sebelum login; Dark Mode hanya jika sudah login
+        function applyTheme(theme) {
+            const hasToken = Boolean(localStorage.getItem('nexus_access_token'));
+            const mode = hasToken && theme === 'dark' ? 'dark' : 'light';
+            if (hasToken) {
+                localStorage.setItem('nexus_theme', theme === 'dark' ? 'dark' : 'light');
+            }
+            if (mode === 'dark') {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        }
+
+        const NexusSound = {
+            playSuccess() {
+                const enabled = localStorage.getItem('nexus_sound_effects') !== 'false';
+                if (!enabled) return;
+                try {
+                    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                    [523.25, 659.25, 783.99].forEach((freq, i) => {
+                        const osc = ctx.createOscillator();
+                        const gain = ctx.createGain();
+                        osc.type = 'sine';
+                        osc.frequency.value = freq;
+                        gain.gain.setValueAtTime(0.08, ctx.currentTime + i * 0.08);
+                        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.08 + 0.25);
+                        osc.connect(gain);
+                        gain.connect(ctx.destination);
+                        osc.start(ctx.currentTime + i * 0.08);
+                        osc.stop(ctx.currentTime + i * 0.08 + 0.26);
+                    });
+                } catch (e) {}
+            }
+        };
+
+        // Comprehensive Bilingual Dictionary (Bahasa Indonesia <-> English)
+        window.NexusI18n = {
+            id: {
+                aud_individual: 'Untuk Individu',
+                aud_business: 'Untuk Bisnis',
+                aud_university: 'Untuk Universitas',
+                aud_government: 'Untuk Pemerintah',
+                nav_explore: 'Jelajahi',
+                explore_all_title: 'Semua Katalog Kursus',
+                explore_all_sub: 'Jelajahi semua program teknologi',
+                nav_my_learning: 'Pembelajaran saya',
+                nav_admin_dash: 'Dashboard Admin',
+                nav_admin_analytics: 'Analitik ORM',
+                search_placeholder_global: 'Cari pembelajaran di NexusAcademy...',
+                choose_language: 'Pilih Bahasa',
+                notif_title: 'Pembaruan & Notifikasi',
+                notif_guest: 'Masuk untuk melihat notifikasi pembelajaran Anda.',
+                nav_login: 'Masuk',
+                nav_register: 'Daftar Gratis',
+                ctx_personal_title: 'Pembelajaran Individu NexusAcademy',
+                ctx_personal_sub: 'Akun Personal',
+                ctx_active_title: 'Pembelajaran Terdaftar',
+                ctx_active_sub: 'Program Aktif NexusAcademy',
+                drop_home: 'Beranda',
+                drop_purchases: 'Pembelian Saya',
+                drop_settings: 'Pengaturan',
+                drop_updates: 'Pembaruan',
+                drop_help: 'Pusat Bantuan',
+                change_btn: 'Ubah',
+                drop_logout: 'Keluar',
+                help_title: 'Pusat Bantuan NexusAcademy',
+                help_p1: '1. Pilih kursus di Katalog, klik Lihat Detail / Beli Kursus, lalu lakukan Checkout untuk membuka seluruh modul.',
+                help_p2: '2. Selesaikan 100% modul pada Ruang Belajar untuk menerbitkan sertifikat resmi dengan kode verifikasi unik.',
+                help_p3: '3. Buka menu profil di kanan atas -> Pengaturan untuk mengganti foto profil, mode gelap/terang, atau kata sandi.',
+                help_ok: 'Mengerti',
+                foot_about: 'Tentang',
+                foot_testimonials: 'Testimoni Lulusan',
+                foot_catalog: 'Katalog Kursus',
+                foot_prof_cert: 'Sertifikat Profesional',
+                foot_enterprise: 'Untuk Perusahaan',
+                foot_gov: 'Untuk Pemerintahan',
+                foot_campus: 'Untuk Kampus',
+                foot_community: 'Komunitas',
+                foot_learners: 'Pembelajar',
+                foot_partners: 'Mitra Universitas',
+                foot_beta: 'Tester Beta',
+                foot_techblog: 'Blog Teknologi',
+                foot_stories: 'Kisah Sukses',
+                foot_impact: 'Dampak Sosial',
+                foot_more: 'Lebih banyak',
+                foot_help: 'Bantuan',
+                foot_settings: 'Pengaturan Akun',
+                foot_privacy: 'Privasi & Ketentuan',
+                foot_access: 'Aksesibilitas',
+                foot_directory: 'Direktori Kursus',
+                foot_mobile: 'Aplikasi Seluler',
+                foot_copyright: '© 2026 NexusAcademy Inc. Hak cipta dilindungi.',
+                app_ios_soon: 'Aplikasi iOS NexusAcademy segera hadir!',
+                app_android_soon: 'Aplikasi Android NexusAcademy segera hadir!',
+                // Catalog page
+                cat_badge: 'Standar Pendidikan Global & Industri',
+                cat_hero_title: 'Belajar Tanpa Batas Bersama NexusAcademy',
+                cat_hero_sub: 'Mulai, tingkatkan, atau alihkan karier Anda melalui kursus teknologi, sertifikat profesional, dan kurikulum terstruktur bersama mentor dan akademisi terbaik.',
+                cat_cta_explore: 'Jelajahi Kursus Sekarang',
+                cat_cta_register: 'Daftar Gratis',
+                cat_trust_1: 'Dipercaya oleh 350+ Mitra Universitas & Perusahaan',
+                cat_trust_2: 'Sertifikat Resmi Terverifikasi',
+                cat_trust_3: 'Pelacakan Progress Real-time',
+                cat_card_track: 'Jalur Pembelajaran Terarah',
+                cat_card_spec_title: 'Sertifikat Spesialisasi',
+                cat_card_spec_sub: 'Terbit otomatis setelah menyelesaikan 100% modul',
+                cat_search_ph: 'Cari kursus atau topik...',
+                cat_min_ph: 'Harga min (Rp)',
+                cat_max_ph: 'Harga max (Rp)',
+                cat_sort_default: 'Urutkan: Terbaru / Default',
+                cat_sort_az: 'Nama (A - Z)',
+                cat_sort_za: 'Nama (Z - A)',
+                cat_sort_cheap: 'Harga Termurah',
+                cat_sort_expensive: 'Harga Termahal',
+                cat_search_btn: 'Cari',
+                cat_section_title: 'Jelajahi Program Kursus',
+                cat_showing: 'Menampilkan {shown} dari {total} kursus tersedia',
+                cat_empty_title: 'Tidak ada kursus yang sesuai pencarian Anda.',
+                cat_empty_sub: 'Coba ubah kata kunci atau filter harga.',
+                cat_instructor: 'Mentor',
+                cat_price_label: 'Harga',
+                cat_detail_btn: 'Lihat Detail / Beli Kursus',
+                cat_save_btn: 'Simpan ke Daftar Tersimpan',
+                cat_close_btn: 'Tutup',
+                cat_checkout_btn: 'Beli / Checkout Kursus',
+                cat_course_detail: 'Detail Kursus',
+                cat_curriculum_desc: 'Deskripsi Kurikulum',
+                cat_why_badge: 'Keunggulan Platform',
+                cat_why_title: 'Mengapa Memilih NexusAcademy?',
+                cat_why_sub: 'Dirancang dengan standar akademik dan kebutuhan industri teknologi modern agar proses belajar lebih terukur dan berdampak nyata.',
+                cat_why_1_t: 'Kurikulum Terstruktur',
+                cat_why_1_d: 'Materi disusun bertahap dari fundamental hingga arsitektur produksi bersama praktisi dan dosen ahli.',
+                cat_why_2_t: 'Kalender & Target Belajar',
+                cat_why_2_d: 'Pantau konsistensi sasaran harian dan persentase kemajuan modul Anda secara real-time.',
+                cat_why_3_t: 'Sertifikat Terverifikasi',
+                cat_why_3_d: 'Setiap kelulusan 100% langsung menerbitkan sertifikat resmi dengan kode verifikasi publik.',
+                cat_why_4_t: 'Diskusi Akademik Aktif',
+                cat_why_4_d: 'Ruang diskusi di setiap modul memungkinkan interaksi langsung antara peserta dan mentor.',
+                cat_testi_badge: 'Suara Akademisi & Praktisi',
+                cat_testi_title: 'Dipercaya oleh Para Pembelajar Berprestasi',
+                cat_testi_sub: 'Pengalaman nyata dari dosen, peneliti, insinyur perangkat lunak, dan lulusan program NexusAcademy.',
+                cat_sol_badge: 'Ekosistem Pembelajaran Terpadu',
+                cat_sol_title: 'Solusi Tepat untuk Setiap Kebutuhan Pembelajaran',
+                // My Learning page
+                ml_sub: 'Pantau kursus aktif, target belajar harian, dan sertifikat kelulusan Anda',
+                ml_tab_inprog: 'Sedang Berlangsung',
+                ml_tab_done: 'Selesai',
+                ml_tab_saved: 'Tersimpan',
+                ml_tab_certs: 'Sertifikat & Lencana',
+                ml_per_page: 'Hasil per halaman:',
+                ml_leg_1: '1+ target harian selesai',
+                ml_leg_2: 'Semua sasaran harian selesai',
+                ml_4w_title: '4 minggu terakhir',
+                ml_4w_goals: 'Sasaran harian selesai',
+                ml_4w_items: 'Item selesai',
+                ml_4w_mins: 'Menit belajar',
+                ml_recent_certs: 'Sertifikat dan Lencana Terbaru',
+                ml_add_linkedin: 'Tambahkan ke LinkedIn',
+                ml_view_cert: 'Lihat sertifikat',
+                ml_resume: 'Lanjutkan',
+                ml_open_class: 'Buka Kelas ->',
+                ml_completed: 'Selesai',
+                ml_not_started: 'Belum mulai',
+                ml_module_of: 'Modul {i} dari {total}',
+                ml_pct_done: '{pct}% selesai • Perkiraan penyelesaian: {date}',
+                ml_offered_by: 'Ditawarkan oleh NexusAcademy',
+                ml_spec_heading: 'SPESIALISASI',
+                ml_course_heading: 'KURSUS',
+                // Settings page
+                set_title: 'Pengaturan akun',
+                set_tab_acc: 'Akun',
+                set_tab_comm: 'Preferensi Komunikasi',
+                set_tab_pers: 'Personalisasi',
+                set_tab_cal: 'Sinkronisasi Kalender',
+                set_tab_notes: 'Catatan & Sorotan',
+                set_personal: 'Informasi pribadi',
+                set_personal_sub: 'Perbarui data diri Anda dan tampilan profil Anda bagi orang lain.',
+                set_fullname: 'Nama lengkap',
+                set_email: 'Alamat email',
+                set_lang: 'Bahasa',
+                set_save: 'Simpan Perubahan',
+                set_photo: 'Foto profil',
+                set_photo_hint: 'Ukuran maksimum: 1 MB. Format yang didukung: JPG, GIF, atau PNG.',
+                set_upload_photo: 'Unggah gambar',
+                set_remove_photo: 'Hapus foto',
+                set_appearance: 'Tampilan',
+                set_appearance_sub: 'Personalisasikan tampilan NexusAcademy melalui kontrol tema.',
+                set_theme_light: 'Mode terang',
+                set_theme_dark: 'Mode gelap',
+                set_sound: 'Efek suara',
+                set_sound_sub: 'Suara perayaan yang diputar setelah Anda menyelesaikan item, modul, dan lulus penilaian.',
+                set_recovery: 'Email pemulihan',
+                set_recovery_sub: 'Email pemulihan pribadi memastikan Anda masih bisa mengakses pencapaian Anda jika kehilangan akses ke akun utama.',
+                set_save_email: 'Simpan Email',
+                set_verify_id: 'Verifikasi ID Saya',
+                set_change_pwd: 'Ubah kata sandi',
+                set_change_pwd_sub: 'Perbarui kata sandi secara berkala untuk menjaga keamanan akun Anda.',
+                set_pwd_btn: 'Ubah Kata Sandi',
+                set_2fa: 'Autentikasi dua faktor',
+                set_2fa_sub: 'Otentikasi dua faktor menambahkan lapisan keamanan tambahan pada akun NexusAcademy Anda.',
+                set_delete_title: 'Hapus akun',
+                set_delete_btn: 'Hapus akun',
+                // Admin Sidebar & Dashboard
+                adm_nav_dashboard: 'Dashboard Admin',
+                adm_nav_analytics: 'Analitik ORM',
+                adm_nav_apidocs: 'API Docs',
+                adm_nav_django: 'Django Admin',
+                adm_nav_explore: 'Jelajahi',
+                adm_nav_settings: 'Pengaturan',
+                adm_nav_help: 'Pusat Bantuan',
+                adm_nav_logout: 'Keluar',
+                adm_panel_badge: 'Panel Administrator',
+                adm_title: 'Dashboard Admin',
+                adm_subtitle: 'Pantau statistik platform serta kelola program kursus dan modul pembelajaran',
+                adm_stat_courses: 'Total Kursus',
+                adm_stat_courses_sub: 'Program kursus aktif',
+                adm_stat_students: 'Total Student',
+                adm_stat_students_sub: 'Akun peserta terdaftar',
+                adm_stat_enrollments: 'Enrollment Paid',
+                adm_stat_enrollments_sub: 'Transaksi pembelian sukses',
+                adm_stat_certs: 'Sertifikat Terbit',
+                adm_stat_certs_sub: 'Lulusan tersertifikasi',
+                adm_create_course_title: 'Tambah Kursus Baru',
+                adm_create_course_sub: 'Buat program kursus baru langsung ke katalog',
+                adm_label_course_name: 'Nama Kursus',
+                adm_ph_course_name: 'Contoh: Fullstack Django & Next.js',
+                adm_label_category: 'Kategori',
+                adm_label_level: 'Level',
+                adm_label_price: 'Harga (Rp)',
+                adm_label_quota: 'Kuota Maksimal (0 = Tanpa Batas)',
+                adm_label_desc: 'Deskripsi Kurikulum',
+                adm_ph_desc: 'Jelaskan apa yang akan dipelajari peserta...',
+                adm_btn_save_course: 'Simpan Kursus Baru',
+                adm_add_mod_title: 'Tambah Modul ke Kursus',
+                adm_add_mod_sub: 'Tambahkan materi pembelajaran ke program kursus yang dipilih',
+                adm_label_select_course: 'Pilih Kursus',
+                adm_loading_courses: 'Memuat daftar kursus...',
+                adm_label_mod_title: 'Judul Modul',
+                adm_ph_mod_title: 'Contoh: Modul 1 - Pengenalan Arsitektur',
+                adm_label_video_url: 'URL Video (Opsional)',
+                adm_label_mod_summary: 'Ringkasan Materi',
+                adm_ph_mod_summary: 'Ringkasan materi pembelajaran modul ini...',
+                adm_btn_add_mod: 'Tambahkan Modul',
+                adm_pro_title: 'Django Silk Profiler',
+                adm_pro_sub: 'Pantau SQL query & optimasi N+1 secara langsung.',
+                adm_pro_btn: 'Buka Silk',
+                // ORM Analytics
+                anl_title: 'Analitik ORM',
+                anl_subtitle: 'Live data statistik kursus dan monitoring performa SQL query',
+                anl_open_silk: 'Buka Django Silk',
+                anl_stat_courses: 'Total Kursus',
+                anl_stat_courses_sub: 'Jumlah kursus terdaftar',
+                anl_stat_avg: 'Harga Rata-rata',
+                anl_stat_avg_sub: 'Rata-rata harga kursus',
+                anl_stat_min: 'Harga Terendah',
+                anl_stat_min_sub: 'Harga kursus terendah',
+                anl_stat_max: 'Harga Tertinggi',
+                anl_stat_max_sub: 'Harga kursus tertinggi',
+                anl_bench_badge: 'Optimasi Query',
+                anl_bench_title: 'Benchmark N+1 Problem vs Eager Loading',
+                anl_bench_sub: 'Uji performa query database secara langsung dan pantau jumlah SQL query di Django Silk.',
+                anl_btn_slow: 'Uji N+1 Problem (Lambat)',
+                anl_btn_fast: 'Uji Optimized (2 Query)',
+                anl_chart_title: 'Distribusi Peserta per Kursus',
+                anl_user_stats_title: 'Statistik Aktivitas Pengguna',
+                anl_total_users: 'Total Pengguna Normal',
+                anl_active_mentors: 'Mentor Aktif',
+                anl_avg_enroll: 'Rata-rata Pendaftaran',
+                anl_most_active: 'Peserta Paling Aktif',
+                anl_classes_joined: 'kelas diikuti',
+                anl_classes_unit: 'kelas',
+            },
+            en: {
+                aud_individual: 'For Individuals',
+                aud_business: 'For Businesses',
+                aud_university: 'For Universities',
+                aud_government: 'For Government',
+                nav_explore: 'Explore',
+                explore_all_title: 'All Course Catalog',
+                explore_all_sub: 'Browse all technology programs',
+                nav_my_learning: 'My Learning',
+                nav_admin_dash: 'Admin Dashboard',
+                nav_admin_analytics: 'ORM Analytics',
+                search_placeholder_global: 'Search learning on NexusAcademy...',
+                choose_language: 'Choose Language',
+                notif_title: 'Updates & Notifications',
+                notif_guest: 'Sign in to view your learning notifications.',
+                nav_login: 'Log In',
+                nav_register: 'Join for Free',
+                ctx_personal_title: 'NexusAcademy Individual Learning',
+                ctx_personal_sub: 'Personal Account',
+                ctx_active_title: 'Enrolled Learning',
+                ctx_active_sub: 'Active NexusAcademy Programs',
+                drop_home: 'Home',
+                drop_purchases: 'My Purchases',
+                drop_settings: 'Settings',
+                drop_updates: 'Updates',
+                drop_help: 'Help Center',
+                change_btn: 'Switch',
+                drop_logout: 'Log Out',
+                help_title: 'NexusAcademy Help Center',
+                help_p1: '1. Select a course in the Catalog, click View Details / Enroll, and complete Checkout to unlock all modules.',
+                help_p2: '2. Complete 100% of modules in the Learning Room to automatically receive an official verified certificate.',
+                help_p3: '3. Open the profile menu on the top right -> Settings to update your photo, dark/light mode, or password.',
+                help_ok: 'Got it',
+                foot_about: 'About',
+                foot_testimonials: 'Alumni Testimonials',
+                foot_catalog: 'Course Catalog',
+                foot_prof_cert: 'Professional Certificates',
+                foot_enterprise: 'For Enterprise',
+                foot_gov: 'For Government',
+                foot_campus: 'For Campus',
+                foot_community: 'Community',
+                foot_learners: 'Learners',
+                foot_partners: 'University Partners',
+                foot_beta: 'Beta Testers',
+                foot_techblog: 'Tech Blog',
+                foot_stories: 'Success Stories',
+                foot_impact: 'Social Impact',
+                foot_more: 'More',
+                foot_help: 'Help',
+                foot_settings: 'Account Settings',
+                foot_privacy: 'Privacy & Terms',
+                foot_access: 'Accessibility',
+                foot_directory: 'Course Directory',
+                foot_mobile: 'Mobile Apps',
+                foot_copyright: '© 2026 NexusAcademy Inc. All rights reserved.',
+                app_ios_soon: 'NexusAcademy iOS app coming soon!',
+                app_android_soon: 'NexusAcademy Android app coming soon!',
+                // Catalog page
+                cat_badge: 'Global Academic & Industry Standards',
+                cat_hero_title: 'Learn Without Limits with NexusAcademy',
+                cat_hero_sub: 'Start, switch, or advance your career with technology courses, professional certificates, and structured curricula from leading mentors and scholars.',
+                cat_cta_explore: 'Explore Courses Now',
+                cat_cta_register: 'Join for Free',
+                cat_trust_1: 'Trusted by 350+ University & Industry Partners',
+                cat_trust_2: 'Verified Official Certificates',
+                cat_trust_3: 'Real-time Progress Tracking',
+                cat_card_track: 'Guided Learning Path',
+                cat_card_spec_title: 'Specialization Certificate',
+                cat_card_spec_sub: 'Issued automatically upon completing 100% of modules',
+                cat_search_ph: 'Search courses or topics...',
+                cat_min_ph: 'Min price (Rp)',
+                cat_max_ph: 'Max price (Rp)',
+                cat_sort_default: 'Sort: Default / Newest',
+                cat_sort_az: 'Name (A - Z)',
+                cat_sort_za: 'Name (Z - A)',
+                cat_sort_cheap: 'Lowest Price',
+                cat_sort_expensive: 'Highest Price',
+                cat_search_btn: 'Search',
+                cat_section_title: 'Explore Course Programs',
+                cat_showing: 'Showing {shown} of {total} available courses',
+                cat_empty_title: 'No courses match your search criteria.',
+                cat_empty_sub: 'Try changing your keywords or price filter.',
+                cat_instructor: 'Instructor',
+                cat_price_label: 'Price',
+                cat_detail_btn: 'View Details / Enroll',
+                cat_save_btn: 'Save to Saved List',
+                cat_close_btn: 'Close',
+                cat_checkout_btn: 'Buy / Checkout Course',
+                cat_course_detail: 'Course Details',
+                cat_curriculum_desc: 'Curriculum Description',
+                cat_why_badge: 'Platform Advantages',
+                cat_why_title: 'Why Choose NexusAcademy?',
+                cat_why_sub: 'Built with academic rigor and modern industry standards so your learning journey is measurable and impactful.',
+                cat_why_1_t: 'Structured Curriculum',
+                cat_why_1_d: 'Step-by-step lessons from fundamentals to production architecture crafted by practitioners and lecturers.',
+                cat_why_2_t: 'Learning Calendar & Goals',
+                cat_why_2_d: 'Track your daily learning consistency and module completion percentage in real time.',
+                cat_why_3_t: 'Verified Certificates',
+                cat_why_3_d: 'Every 100% completion automatically issues an official certificate with a public verification code.',
+                cat_why_4_t: 'Active Academic Discussion',
+                cat_why_4_d: 'Per-module discussion threads connect learners directly with instructors and peers.',
+                cat_testi_badge: 'Voices of Scholars & Practitioners',
+                cat_testi_title: 'Trusted by Accomplished Learners',
+                cat_testi_sub: 'Real stories from lecturers, researchers, software engineers, and NexusAcademy graduates.',
+                cat_sol_badge: 'Integrated Learning Ecosystem',
+                cat_sol_title: 'Tailored Solutions for Every Learning Need',
+                // My Learning page
+                ml_sub: 'Track your active courses, daily learning targets, and earned certificates',
+                ml_tab_inprog: 'In Progress',
+                ml_tab_done: 'Completed',
+                ml_tab_saved: 'Saved',
+                ml_tab_certs: 'Certificates & Badges',
+                ml_per_page: 'Results per page:',
+                ml_leg_1: '1+ daily goal met',
+                ml_leg_2: 'All daily goals met',
+                ml_4w_title: 'Last 4 weeks',
+                ml_4w_goals: 'Daily goals met',
+                ml_4w_items: 'Items completed',
+                ml_4w_mins: 'Minutes learned',
+                ml_recent_certs: 'Recent Certificates and Badges',
+                ml_add_linkedin: 'Add to LinkedIn',
+                ml_view_cert: 'View certificate',
+                ml_resume: 'Resume',
+                ml_open_class: 'Open Class ->',
+                ml_completed: 'Completed',
+                ml_not_started: 'Not started',
+                ml_module_of: 'Module {i} of {total}',
+                ml_pct_done: '{pct}% complete • Estimated completion: {date}',
+                ml_offered_by: 'Offered by NexusAcademy',
+                ml_spec_heading: 'SPECIALIZATIONS',
+                ml_course_heading: 'COURSES',
+                // Settings page
+                set_title: 'Account Settings',
+                set_tab_acc: 'Account',
+                set_tab_comm: 'Communication Preferences',
+                set_tab_pers: 'Personalization',
+                set_tab_cal: 'Calendar Sync',
+                set_tab_notes: 'Notes & Highlights',
+                set_personal: 'Personal Information',
+                set_personal_sub: 'Update your personal details and how your profile appears to others.',
+                set_fullname: 'Full name',
+                set_email: 'Email address',
+                set_lang: 'Language',
+                set_save: 'Save Changes',
+                set_photo: 'Profile photo',
+                set_photo_hint: 'Maximum size: 1 MB. Supported formats: JPG, GIF, or PNG.',
+                set_upload_photo: 'Upload image',
+                set_remove_photo: 'Remove photo',
+                set_appearance: 'Appearance',
+                set_appearance_sub: 'Personalize NexusAcademy appearance using the theme control.',
+                set_theme_light: 'Light mode',
+                set_theme_dark: 'Dark mode',
+                set_sound: 'Sound effects',
+                set_sound_sub: 'Celebration sounds played when you complete items, modules, and assessments.',
+                set_recovery: 'Recovery email',
+                set_recovery_sub: 'A personal recovery email ensures you can still access your achievements if you lose access to your main account.',
+                set_save_email: 'Save Email',
+                set_verify_id: 'My ID Verification',
+                set_change_pwd: 'Change password',
+                set_change_pwd_sub: 'Update your password regularly to keep your account secure.',
+                set_pwd_btn: 'Change Password',
+                set_2fa: 'Two-factor authentication',
+                set_2fa_sub: 'Two-factor authentication adds an extra layer of security to your NexusAcademy account.',
+                set_delete_title: 'Delete account',
+                set_delete_btn: 'Delete account',
+                // Admin Sidebar & Dashboard
+                adm_nav_dashboard: 'Admin Dashboard',
+                adm_nav_analytics: 'ORM Analytics',
+                adm_nav_apidocs: 'API Docs',
+                adm_nav_django: 'Django Admin',
+                adm_nav_explore: 'Explore',
+                adm_nav_settings: 'Settings',
+                adm_nav_help: 'Help Center',
+                adm_nav_logout: 'Log out',
+                adm_panel_badge: 'Administrator Panel',
+                adm_title: 'Admin Dashboard',
+                adm_subtitle: 'Monitor platform statistics and manage courses and learning modules',
+                adm_stat_courses: 'Total Courses',
+                adm_stat_courses_sub: 'Active course programs',
+                adm_stat_students: 'Total Students',
+                adm_stat_students_sub: 'Registered learner accounts',
+                adm_stat_enrollments: 'Paid Enrollments',
+                adm_stat_enrollments_sub: 'Successful purchases',
+                adm_stat_certs: 'Certificates Issued',
+                adm_stat_certs_sub: 'Certified graduates',
+                adm_create_course_title: 'Add New Course',
+                adm_create_course_sub: 'Create a new course program directly in the catalog',
+                adm_label_course_name: 'Course Name',
+                adm_ph_course_name: 'Example: Fullstack Django & Next.js',
+                adm_label_category: 'Category',
+                adm_label_level: 'Level',
+                adm_label_price: 'Price (Rp)',
+                adm_label_quota: 'Max Quota (0 = Unlimited)',
+                adm_label_desc: 'Curriculum Description',
+                adm_ph_desc: 'Describe what learners will gain...',
+                adm_btn_save_course: 'Save New Course',
+                adm_add_mod_title: 'Add Module to Course',
+                adm_add_mod_sub: 'Add learning content to the selected course',
+                adm_label_select_course: 'Select Course',
+                adm_loading_courses: 'Loading courses...',
+                adm_label_mod_title: 'Module Title',
+                adm_ph_mod_title: 'Example: Module 1 - Architecture Overview',
+                adm_label_video_url: 'Video URL (Optional)',
+                adm_label_mod_summary: 'Lesson Summary',
+                adm_ph_mod_summary: 'Summary of this module content...',
+                adm_btn_add_mod: 'Add Module',
+                adm_pro_title: 'Django Silk Profiler',
+                adm_pro_sub: 'Inspect SQL queries & N+1 optimization live.',
+                adm_pro_btn: 'Open Silk',
+                // ORM Analytics
+                anl_title: 'ORM Analytics',
+                anl_subtitle: 'Live course statistics and SQL query performance monitoring',
+                anl_open_silk: 'Open Django Silk',
+                anl_stat_courses: 'Total Courses',
+                anl_stat_courses_sub: 'Registered courses',
+                anl_stat_avg: 'Average Price',
+                anl_stat_avg_sub: 'Average course price',
+                anl_stat_min: 'Lowest Price',
+                anl_stat_min_sub: 'Lowest course price',
+                anl_stat_max: 'Highest Price',
+                anl_stat_max_sub: 'Highest course price',
+                anl_bench_badge: 'Query Optimization',
+                anl_bench_title: 'Benchmark N+1 Problem vs Eager Loading',
+                anl_bench_sub: 'Test database query performance live and inspect SQL query counts in Django Silk.',
+                anl_btn_slow: 'Test N+1 Problem (Slow)',
+                anl_btn_fast: 'Test Optimized (2 Queries)',
+                anl_chart_title: 'Course Enrollment Distribution',
+                anl_user_stats_title: 'User Activity Stats',
+                anl_total_users: 'Total Standard Users',
+                anl_active_mentors: 'Active Mentors',
+                anl_avg_enroll: 'Avg Enrollments',
+                anl_most_active: 'Most Active Student',
+                anl_classes_joined: 'classes joined',
+                anl_classes_unit: 'classes',
+            }
+        };
+
+        window.getAppLang = function () {
+            return localStorage.getItem('nexus_lang') === 'en' ? 'en' : 'id';
+        };
+
+        window.t = function (key, vars = {}) {
+            const lang = window.getAppLang();
+            let text = (window.NexusI18n[lang] && window.NexusI18n[lang][key]) || window.NexusI18n.id[key] || key;
+            Object.entries(vars).forEach(([k, v]) => {
+                text = text.replace(`{${k}}`, v);
+            });
+            return text;
+        };
+
+        function applyLanguageUI(lang) {
+            const code = lang === 'en' ? 'en' : 'id';
+            localStorage.setItem('nexus_lang', code);
+            document.documentElement.lang = code;
+            document.querySelectorAll('[data-i18n]').forEach((el) => {
+                const key = el.getAttribute('data-i18n');
+                if (window.NexusI18n[code][key]) {
+                    el.textContent = window.NexusI18n[code][key];
+                }
+            });
+            document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+                const key = el.getAttribute('data-i18n-placeholder');
+                if (window.NexusI18n[code][key]) {
+                    el.setAttribute('placeholder', window.NexusI18n[code][key]);
+                }
+            });
+            document.getElementById('lang-check-id')?.classList.toggle('hidden', code !== 'id');
+            document.getElementById('lang-check-en')?.classList.toggle('hidden', code !== 'en');
+            const label = document.getElementById('dropdown-lang-label');
+            if (label) {
+                label.textContent = code === 'en' ? 'Language: English' : 'bahasa: Bahasa Indonesia';
+            }
+            window.dispatchEvent(new CustomEvent('nexus:langchange', { detail: { lang: code } }));
+        }
+
+        async function setAppLanguage(lang) {
+            applyLanguageUI(lang);
+            document.getElementById('language-menu')?.classList.add('hidden');
+            if (NexusAuth.getAccessToken()) {
+                await NexusAuth.fetchWithAuth('/api/v2/auth/profile', {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ language: lang }),
+                });
+            }
+            showToast(lang === 'en' ? 'Language switched to English' : 'Bahasa diubah ke Bahasa Indonesia', 'info');
+        }
+
+        function toggleLanguageQuick() {
+            const current = window.getAppLang();
+            setAppLanguage(current === 'id' ? 'en' : 'id');
+        }
+
+        const NexusAuth = {
+            ACCESS_KEY: 'nexus_access_token',
+            REFRESH_KEY: 'nexus_refresh_token',
+            USER_KEY: 'nexus_user',
+            currentUser: null,
+
+            getAccessToken() {
+                return localStorage.getItem(this.ACCESS_KEY);
+            },
+            getRefreshToken() {
+                return localStorage.getItem(this.REFRESH_KEY);
+            },
+            setTokens(access, refresh) {
+                if (access) localStorage.setItem(this.ACCESS_KEY, access);
+                if (refresh) localStorage.setItem(this.REFRESH_KEY, refresh);
+            },
+            setUser(user) {
+                this.currentUser = user;
+                if (user) {
+                    localStorage.setItem(this.USER_KEY, JSON.stringify(user));
+                    applyTheme(user.theme || 'light');
+                    if (user.language) applyLanguageUI(user.language);
+                    localStorage.setItem('nexus_sound_effects', String(user.sound_effects !== false));
+                } else {
+                    localStorage.removeItem(this.USER_KEY);
+                    applyTheme('light');
+                }
+            },
+            clearAuth() {
+                localStorage.removeItem(this.ACCESS_KEY);
+                localStorage.removeItem(this.REFRESH_KEY);
+                localStorage.removeItem(this.USER_KEY);
+                this.currentUser = null;
+                document.documentElement.classList.remove('dark');
+            },
+            logout() {
+                this.clearAuth();
+                window.location.href = '/login/';
+            },
+            async refreshAccessToken() {
+                const refresh = this.getRefreshToken();
+                if (!refresh) return false;
+                try {
+                    const res = await fetch('/api/v2/auth/token-refresh', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ refresh })
+                    });
+                    if (!res.ok) return false;
+                    const data = await res.json();
+                    if (data.access) {
+                        this.setTokens(data.access, null);
+                        return true;
+                    }
+                } catch (e) {}
+                return false;
+            },
+            async fetchWithAuth(url, options = {}) {
+                const token = this.getAccessToken();
+                const headers = new Headers(options.headers || {});
+                if (token) {
+                    headers.set('Authorization', `Bearer ${token}`);
+                }
+                let response = await fetch(url, { ...options, headers });
+                if (response.status === 401 && this.getRefreshToken()) {
+                    const refreshed = await this.refreshAccessToken();
+                    if (refreshed) {
+                        headers.set('Authorization', `Bearer ${this.getAccessToken()}`);
+                        response = await fetch(url, { ...options, headers });
+                    }
+                }
+                return response;
+            },
+            async loadNotifications() {
+                try {
+                    const res = await this.fetchWithAuth('/api/v2/notifications/');
+                    if (!res.ok) return;
+                    const data = await res.json();
+                    const badge = document.getElementById('notif-badge');
+                    const countLabel = document.getElementById('notif-count-label');
+                    const list = document.getElementById('notification-list');
+                    if (data.unread_count > 0) {
+                        badge.textContent = data.unread_count;
+                        badge.classList.remove('hidden');
+                        countLabel.textContent = `${data.unread_count}`;
+                    } else {
+                        badge.classList.add('hidden');
+                        countLabel.textContent = '';
+                    }
+                    list.innerHTML = (data.items || []).map((item) => `
+                        <a href="${escapeHtml(item.link)}" class="block p-3.5 hover:bg-slate-50 dark:hover:bg-slate-800 transition">
+                            <div class="text-xs font-bold text-[#0F2A56] dark:text-white">${escapeHtml(item.title)}</div>
+                            <div class="text-xs text-slate-600 dark:text-slate-400 mt-0.5">${escapeHtml(item.body)}</div>
+                        </a>
+                    `).join('') || '<div class="p-4 text-xs text-slate-500">-</div>';
+                } catch (e) {}
+            },
+            async loadCurrentUser() {
+                applyLanguageUI(localStorage.getItem('nexus_lang') || 'id');
+                const token = this.getAccessToken();
+                if (!token) {
+                    this.clearAuth();
+                    this.updateNavbar(null);
+                    return null;
+                }
+                try {
+                    const res = await this.fetchWithAuth('/api/v2/auth/me');
+                    if (!res.ok) {
+                        this.clearAuth();
+                        this.updateNavbar(null);
+                        return null;
+                    }
+                    const user = await res.json();
+                    this.setUser(user);
+                    this.updateNavbar(user);
+                    this.loadNotifications();
+                    return user;
+                } catch (e) {
+                    this.updateNavbar(null);
+                    return null;
+                }
+            },
+            updateNavbar(user) {
+                const audienceStrip = document.getElementById('audience-top-strip');
+                const guestEl = document.getElementById('nav-guest-actions');
+                const userEl = document.getElementById('nav-user-actions');
+                const myCoursesEl = document.getElementById('nav-my-courses');
+                const adminDashEl = document.getElementById('nav-admin-dashboard');
+                const adminAnalyticsEl = document.getElementById('nav-admin-analytics');
+                const footerAdminEl = document.getElementById('footer-admin-links');
+
+                const mGuest = document.getElementById('mobile-guest-actions');
+                const mUser = document.getElementById('mobile-user-actions');
+                const mMyCourses = document.getElementById('mobile-my-courses');
+                const mSettings = document.getElementById('mobile-settings-link');
+                const mAdminDash = document.getElementById('mobile-admin-dashboard');
+                const mAdminAnalytics = document.getElementById('mobile-admin-analytics');
+
+                if (user) {
+                    // Setelah login (baik admin atau student), sembunyikan top strip Untuk Individu/Bisnis/Universitas/Pemerintah
+                    audienceStrip?.classList.add('hidden');
+                    guestEl?.classList.add('hidden');
+                    userEl?.classList.remove('hidden');
+                    userEl?.classList.add('block');
+                    mGuest?.classList.add('hidden');
+                    mUser?.classList.remove('hidden');
+                    mSettings?.classList.remove('hidden');
+
+                    const displayFirst = user.first_name || user.username;
+                    const initial = displayFirst.slice(0, 1).toUpperCase();
+                    const navAvatarText = document.getElementById('nav-user-avatar');
+                    if (navAvatarText) navAvatarText.textContent = initial;
+                    const dropAvatarText = document.getElementById('dropdown-user-avatar');
+                    if (dropAvatarText) dropAvatarText.textContent = initial;
+                    const dropGreeting = document.getElementById('dropdown-greeting');
+                    const hiWord = window.getAppLang() === 'en' ? 'Hi' : 'Hai';
+                    if (dropGreeting) dropGreeting.textContent = `${hiWord}, ${displayFirst}`;
+
+                    const navPhoto = document.getElementById('nav-user-photo');
+                    const navInitial = document.getElementById('nav-user-avatar');
+                    const dropPhoto = document.getElementById('dropdown-user-photo');
+                    const dropInitial = document.getElementById('dropdown-user-avatar');
+                    if (user.avatar_data) {
+                        if (navPhoto) { navPhoto.src = user.avatar_data; navPhoto.classList.remove('hidden'); }
+                        if (navInitial) navInitial.classList.add('hidden');
+                        if (dropPhoto) { dropPhoto.src = user.avatar_data; dropPhoto.classList.remove('hidden'); }
+                        if (dropInitial) dropInitial.classList.add('hidden');
+                    } else {
+                        if (navPhoto) navPhoto.classList.add('hidden');
+                        if (navInitial) navInitial.classList.remove('hidden');
+                        if (dropPhoto) dropPhoto.classList.add('hidden');
+                        if (dropInitial) dropInitial.classList.remove('hidden');
+                    }
+
+                    const roleBadge = document.getElementById('nav-user-role');
+                    if (roleBadge) {
+                        roleBadge.textContent = user.role;
+                        roleBadge.className = user.role === 'admin'
+                            ? 'inline-block mt-1 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 uppercase'
+                            : 'inline-block mt-1 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-blue-100 text-[#0056D2] uppercase';
+                    }
+                    const mobileLabel = document.getElementById('mobile-user-label');
+                    if (mobileLabel) mobileLabel.textContent = `${user.username} (${user.role})`;
+
+                    if (user.role === 'admin') {
+                        adminDashEl?.classList.remove('hidden');
+                        adminAnalyticsEl?.classList.remove('hidden');
+                        document.getElementById('dropdown-admin-dash')?.classList.remove('hidden');
+                        document.getElementById('dropdown-admin-analytics')?.classList.remove('hidden');
+                        mAdminDash?.classList.remove('hidden');
+                        mAdminAnalytics?.classList.remove('hidden');
+                        footerAdminEl?.classList.remove('hidden');
+                        footerAdminEl?.classList.add('flex');
+                        myCoursesEl?.classList.add('hidden');
+                        mMyCourses?.classList.add('hidden');
+                    } else {
+                        myCoursesEl?.classList.remove('hidden');
+                        mMyCourses?.classList.remove('hidden');
+                        adminDashEl?.classList.add('hidden');
+                        adminAnalyticsEl?.classList.add('hidden');
+                        document.getElementById('dropdown-admin-dash')?.classList.add('hidden');
+                        document.getElementById('dropdown-admin-analytics')?.classList.add('hidden');
+                        mAdminDash?.classList.add('hidden');
+                        mAdminAnalytics?.classList.add('hidden');
+                        footerAdminEl?.classList.add('hidden');
+                        footerAdminEl?.classList.remove('flex');
+                    }
+                } else {
+                    audienceStrip?.classList.remove('hidden');
+                    guestEl?.classList.remove('hidden');
+                    userEl?.classList.add('hidden');
+                    mGuest?.classList.remove('hidden');
+                    mUser?.classList.add('hidden');
+                    mSettings?.classList.add('hidden');
+                    myCoursesEl?.classList.add('hidden');
+                    adminDashEl?.classList.add('hidden');
+                    adminAnalyticsEl?.classList.add('hidden');
+                    mMyCourses?.classList.add('hidden');
+                    mAdminDash?.classList.add('hidden');
+                    mAdminAnalytics?.classList.add('hidden');
+                    footerAdminEl?.classList.add('hidden');
+                    footerAdminEl?.classList.remove('flex');
+                }
+
+                const currentPath = window.location.pathname;
+                document.querySelectorAll('.nav-link').forEach((link) => {
+                    const target = link.getAttribute('data-nav-link');
+                    if (currentPath === target) {
+                        link.classList.add('bg-[#0056D2]', 'text-white', 'font-semibold');
+                        link.classList.remove('text-slate-200');
+                    }
+                });
+            }
+        };
+
+        window.nexusAuthReady = NexusAuth.loadCurrentUser();
+    </script>
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>
