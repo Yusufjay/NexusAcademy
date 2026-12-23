@@ -454,6 +454,19 @@
             }
         }
 
+        window.addEventListener('pageshow', () => {
+            hideNexusLoader();
+        });
+
+        document.addEventListener('click', (e) => {
+            const link = e.target.closest('a');
+            if (!link) return;
+            const href = link.getAttribute('href') || '';
+            if (link.getAttribute('data-no-loader') === 'true' || href.includes('/my-courses')) {
+                hideNexusLoader();
+            }
+        });
+
         function showToast(message, type = 'info') {
             const container = document.getElementById('toast-container');
             const colors = {
