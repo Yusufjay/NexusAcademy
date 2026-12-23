@@ -1,0 +1,254 @@
+[
+{
+  "model": "academy.coursecontent",
+  "pk": 37,
+  "fields": {
+    "name": "Fondasi Microservices & Pemecahan Monolith",
+    "description": "Merancang service boundaries, domain-driven design, dan kontrak API antar layanan.",
+    "video_url": "https://www.youtube.com/watch?v=qTfkfel9x1Q",
+    "file_attachment": "",
+    "course_id": 1,
+    "parent_id": null,
+    "created_at": "2026-11-02T14:17:56.154Z",
+    "updated_at": "2026-12-22T03:15:46.770Z"
+  }
+},
+{
+  "model": "academy.coursecontent",
+  "pk": 38,
+  "fields": {
+    "name": "Containerisasi Layanan Django dengan Docker & Compose",
+    "description": "Membuat Dockerfile multi-stage, jaringan internal container, dan orchestration lokal.",
+    "video_url": "https://www.youtube.com/watch?v=yIdF668l4pQ&list=PL48Qn423-Mph6LNVM6k2ME87hXA737G1L",
+    "file_attachment": "",
+    "course_id": 1,
+    "parent_id": null,
+    "created_at": "2026-11-02T14:17:56.154Z",
+    "updated_at": "2026-12-22T03:15:06.289Z"
+  }
+},
+{
+  "model": "academy.coursecontent",
+  "pk": 39,
+  "fields": {
+    "name": "Komunikasi Asinkron, Message Broker & API Gateway",
+    "description": "Implementasi event-driven communication, health check, dan skalabilitas layanan.",
+    "video_url": "https://www.youtube.com/watch?v=6ULyxuHKxg8",
+    "file_attachment": "",
+    "course_id": 1,
+    "parent_id": null,
+    "created_at": "2026-11-02T14:17:56.154Z",
+    "updated_at": "2026-12-22T03:14:17.222Z"
+  }
+},
+{
+  "model": "academy.coursecontent",
+  "pk": 40,
+  "fields": {
+    "name": "Arsitektur App Router, React Server Components & TypeScript",
+    "description": "Menyusun struktur halaman modern dengan strict typing dan server-side rendering.",
+    "video_url": "https://www.youtube.com/watch?v=8WuYvP624hU",
+    "file_attachment": "",
+    "course_id": 2,
+    "parent_id": null,
+    "created_at": "2026-11-02T14:17:56.154Z",
+    "updated_at": "2026-12-22T03:13:14.904Z"
+  }
+},
+{
+  "model": "academy.coursecontent",
+  "pk": 41,
+  "fields": {
+    "name": "Pengelolaan State, Formulir & Validasi End-to-End",
+    "description": "Membangun interaksi antarmuka reaktif serta validasi skema tipe data.",
+    "video_url": "https://www.youtube.com/watch?v=RA2NOHJ8Rhg",
+    "file_attachment": "",
+    "course_id": 2,
+    "parent_id": null,
+    "created_at": "2026-11-02T14:17:56.154Z",
+    "updated_at": "2026-12-22T03:12:19.676Z"
+  }
+},
+{
+  "model": "academy.coursecontent",
+  "pk": 42,
+  "fields": {
+    "name": "Integrasi REST API JWT & Optimasi Performa Produksi",
+    "description": "Autentikasi sisi klien, caching strategis, dan deployment aplikasi full-stack.",
+    "video_url": "https://www.youtube.com/watch?v=Lj4AhBFFA2c",
+    "file_attachment": "",
+    "course_id": 2,
+    "parent_id": null,
+    "created_at": "2026-11-02T14:17:56.154Z",
+    "updated_at": "2026-12-22T03:11:37.882Z"
+  }
+},
+{
+  "model": "academy.coursecontent",
+  "pk": 43,
+  "fields": {
+    "name": "Exploratory Data Analysis & Feature Engineering",
+    "description": "Membersihkan dataset, menangani missing values, dan mengekstrak fitur prediktif.",
+    "video_url": "https://www.youtube.com/watch?v=QiqZliDXCCg",
+    "file_attachment": "Paper_Deep_Learning_Medical_IEEE_2021-2024_ID.docx",
+    "course_id": 3,
+    "parent_id": null,
+    "created_at": "2026-11-02T14:17:56.154Z",
+    "updated_at": "2026-12-22T03:31:53.414Z"
+  }
+},
+{
+  "model": "academy.coursecontent",
+  "pk": 44,
+  "fields": {
+    "name": "Supervised Learning dengan Random Forest & Gradient Boosting",
+    "description": "Melatih model klasifikasi dan regresi serta menyetel hyperparameter.",
+    "video_url": "https://www.youtube.com/watch?v=FpzhA_8xO40",
+    "file_attachment": "",
+    "course_id": 3,
+    "parent_id": null,
+    "created_at": "2026-11-02T14:17:56.154Z",
+    "updated_at": "2026-12-22T02:59:22.501Z"
+  }
+},
+{
+  "model": "academy.coursecontent",
+  "pk": 45,
+  "fields": {
+    "name": "Evaluasi Model, Cross-Validation & Deployment Prediksi",
+    "description": "Mengukur metrik akurasi, ROC-AUC, dan menyajikan model sebagai endpoint API.",
+    "video_url": "https://www.youtube.com/watch?v=I60GxPdN6_A",
+    "file_attachment": "",
+    "course_id": 3,
+    "parent_id": null,
+    "created_at": "2026-11-02T14:17:56.154Z",
+    "updated_at": "2026-12-22T03:10:29.011Z"
+  }
+},
+{
+  "model": "academy.coursecontent",
+  "pk": 46,
+  "fields": {
+    "name": "Desain Endpoint RESTful & Serialisasi Skema Data",
+    "description": "Membangun endpoint terstandar dengan Django Ninja dan validasi input yang aman.",
+    "video_url": "https://www.youtube.com/watch?v=1Wl-rtew1_E",
+    "file_attachment": "",
+    "course_id": 4,
+    "parent_id": null,
+    "created_at": "2026-11-02T14:17:56.154Z",
+    "updated_at": "2026-12-22T03:09:33.881Z"
+  }
+},
+{
+  "model": "academy.coursecontent",
+  "pk": 47,
+  "fields": {
+    "name": "QuerySet ORM, Indexing & Profiling dengan Django Silk",
+    "description": "Menganalisis eksekusi SQL query dan merancang indeks database yang efisien.",
+    "video_url": "https://www.youtube.com/watch?v=OG8alXR4bEs&t=236s",
+    "file_attachment": "",
+    "course_id": 4,
+    "parent_id": null,
+    "created_at": "2026-11-02T14:17:56.154Z",
+    "updated_at": "2026-12-22T03:08:51.415Z"
+  }
+},
+{
+  "model": "academy.coursecontent",
+  "pk": 48,
+  "fields": {
+    "name": "Mengatasi N+1 Problem dengan Select & Prefetch Related",
+    "description": "Teknik eager loading dan optimasi agregasi untuk menurunkan latensi server.",
+    "video_url": "https://www.youtube.com/watch?v=a3dTy8RO5Ho",
+    "file_attachment": "",
+    "course_id": 4,
+    "parent_id": null,
+    "created_at": "2026-11-02T14:17:56.154Z",
+    "updated_at": "2026-12-22T03:07:49.919Z"
+  }
+},
+{
+  "model": "academy.coursecontent",
+  "pk": 49,
+  "fields": {
+    "name": "Anatomi Protokol TCP/IP, HTTP/HTTPS & TLS Handshake",
+    "description": "Memahami lapisan jaringan dan mekanisme enkripsi lalu lintas web.",
+    "video_url": "https://www.youtube.com/watch?v=j9QmMEWmcfo",
+    "file_attachment": "",
+    "course_id": 5,
+    "parent_id": null,
+    "created_at": "2026-11-02T14:17:56.154Z",
+    "updated_at": "2026-12-22T03:07:17.455Z"
+  }
+},
+{
+  "model": "academy.coursecontent",
+  "pk": 50,
+  "fields": {
+    "name": "Inspeksi Paket Jaringan & Deteksi Anomali Trafik",
+    "description": "Analisis paket untuk mengidentifikasi scanning, spoofing, dan pola serangan.",
+    "video_url": "https://www.youtube.com/watch?v=-k_t-RNW2CE",
+    "file_attachment": "",
+    "course_id": 5,
+    "parent_id": null,
+    "created_at": "2026-11-02T14:17:56.154Z",
+    "updated_at": "2026-12-22T03:06:40.338Z"
+  }
+},
+{
+  "model": "academy.coursecontent",
+  "pk": 51,
+  "fields": {
+    "name": "Pengamanan Infrastruktur Server & Mitigasi Serangan OWASP",
+    "description": "Penerapan firewall, rate limiting, dan hardening konfigurasi server produksi.",
+    "video_url": "https://www.youtube.com/watch?v=blIx1KCBdng",
+    "file_attachment": "",
+    "course_id": 5,
+    "parent_id": null,
+    "created_at": "2026-11-02T14:17:56.154Z",
+    "updated_at": "2026-12-22T03:05:52.265Z"
+  }
+},
+{
+  "model": "academy.coursecontent",
+  "pk": 52,
+  "fields": {
+    "name": "Arsitektur Cluster Kubernetes, Pods, Services & Ingress",
+    "description": "Mengelola workload container secara deklaratif dengan manifest YAML.",
+    "video_url": "https://www.youtube.com/watch?v=b_siCUbF4dQ",
+    "file_attachment": "",
+    "course_id": 6,
+    "parent_id": null,
+    "created_at": "2026-11-02T14:17:56.154Z",
+    "updated_at": "2026-12-22T03:05:17.841Z"
+  }
+},
+{
+  "model": "academy.coursecontent",
+  "pk": 53,
+  "fields": {
+    "name": "Otomatisasi Pipeline CI/CD & Rolling Deployment",
+    "description": "Membangun alur build, pengujian otomatis, dan rilis tanpa downtime.",
+    "video_url": "https://www.youtube.com/watch?v=DNGZcpeqh7Y",
+    "file_attachment": "",
+    "course_id": 6,
+    "parent_id": null,
+    "created_at": "2026-11-02T14:17:56.154Z",
+    "updated_at": "2026-12-22T03:04:27.686Z"
+  }
+},
+{
+  "model": "academy.coursecontent",
+  "pk": 54,
+  "fields": {
+    "name": "Observabilitas, Auto-Scaling & Manajemen Secret Produksi",
+    "description": "Mengatur Horizontal Pod Autoscaler, logging terpusat, dan keamanan konfigurasi.",
+    "video_url": "https://www.youtube.com/watch?v=fwfkSxb1T-s",
+    "file_attachment": "",
+    "course_id": 6,
+    "parent_id": null,
+    "created_at": "2026-11-02T14:17:56.154Z",
+    "updated_at": "2026-12-22T03:03:24.061Z"
+  }
+}
+]
