@@ -26,7 +26,16 @@ SECRET_KEY = 'django-insecure-udi*1h*kp_5lln64*74f6*^)9^-c(3g+^9%b9im^aj#e-$5--%
 DEBUG = True
 
 ALLOWED_HOSTS = ["*"]
-CSRF_TRUSTED_ORIGINS = ["https://*.onrender.com"]
+CSRF_TRUSTED_ORIGINS = [
+    "https://*.hf.space",
+    "https://*.huggingface.co",
+    "https://*.pythonanywhere.com",
+    "https://*.koyeb.app",
+    "https://*.zeabur.app",
+    "https://*.up.railway.app",
+    "https://*.onrender.com",
+    "https://*.trycloudflare.com",
+]
 
 
 # Application definition
@@ -121,6 +130,7 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
 
 STATIC_URL = 'static/'
+STATIC_ROOT = BASE_DIR / 'staticfiles'
 
 # Media files (Lampiran Modul / File Uploads)
 MEDIA_URL = '/media/'
